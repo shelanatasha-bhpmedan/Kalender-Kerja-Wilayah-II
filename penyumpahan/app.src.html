@@ -756,7 +756,9 @@ async function bapDariPenetapan(file,teks,onTry){if(typeof teks==='function'){on
   for(let i=0;i<3;i++){if(onTry)onTry(i);
     try{const pakaiTeks=teks&&i<2;let d;
       if(pakaiTeks)d=await api('apiAnalisaTeks',teks,i?PROMPT_BAP+PROMPT_BAP_RINGKAS:PROMPT_BAP,8000,'teliti');
-      else{const [b,p]=await visual();d=await api('apiBacaPenetapanAI',b,file.type||'application/pdf',i?p+PROMPT_BAP_RINGKAS:p,'teliti')}
+      else{const p0=dasarV||(dasarV=await promptBersih(file,PROMPT_BAP)),p=i?p0+PROMPT_BAP_RINGKAS:p0;
+        if(BACA_AI_ADA&&GAS){try{d=await api('apiImpor','bacaAI',{...(await kirimanVisual(file)),prompt:p,mode:'teliti',maks:16000})}catch(e){if(/tidak dikenal|apiImpor|belum bisa diambil/i.test(e.message||e))BACA_AI_ADA=false;else throw e}}
+        if(!d){const [b]=await visual();d=await api('apiBacaPenetapanAI',b,file.type||'application/pdf',p,'teliti')}}
       const l=d&&(Array.isArray(d.isiBap)?d.isiBap:String(d.isiBap||'').split('\n'));const t=rapikanBap(l);
       if(t&&t.split('\n').length>=3)return t;err=new Error('AI tidak menghasilkan isi BAP')}
     catch(e){err=e;console.warn('Susun BAP AI percobaan '+(i+1)+' gagal:',e);if(/belum diisi|belum aktif|menolak|sesi|login|token/i.test(String(e.message||e)))break}
@@ -2303,7 +2305,7 @@ async function handlePenetapan(file){
   try{
     let data,teks='';const t0=Date.now();
     if(!file.type.startsWith('image/'))try{teks=await teksPdfBersih(file)}catch(e){console.warn(e)}
-    const bersih=bersihTeks(teks),adaTeks=bersih.replace(/\s/g,'').length>1500;let pb=null;
+    const bersih=bersihTeks(teks),adaTeks=teksMemadai(bersih,file);let pb=null;
     const kor=d=>{if(d&&adaTeks)rapikanHasil(d,teks);return d};
     if(ADA_AI){stat(adaTeks?'AI Claude (Opus 5.5) membaca & memahami seluruh penetapan…':'AI Claude (Opus 5.5) membaca dokumen penetapan…');const kirim=adaTeks?bersih:null;
       /* isi BAP disusun di latar belakang (tidak menunda hasil baca); dilewati bila berkas yang dilengkapi sudah punya isi BAP */
@@ -2326,7 +2328,7 @@ async function handlePenetapan(file){
 }
     let rx=null;
     if(teks.replace(/\s/g,'').length>=80){rx=parsePenetapan(teks);rx._text=teks}
-    else if(!(data&&data.nama&&(data.nomorPenetapan||data.tglPenetapan))){try{const t=await fileText(file);if(t.replace(/\s/g,'').length>=80){teks=t;rx=parsePenetapan(t);rx._text=t}}catch(e){if(!data)throw e}}
+    else if(!(data&&(data.nama||data.sumber==='skhw'||data.nomorPenetapan||data.tglPenetapan))){try{const t=await fileText(file);if(t.replace(/\s/g,'').length>=80){teks=t;rx=parsePenetapan(t);rx._text=t}}catch(e){if(!data)throw e}}
     if(data&&rx){koreksiDariTeks(data,rx,teks);data=gabung(data,rx)}else data=data||rx;if(!data)throw new Error('Teks tidak terbaca dari file.');
     try{const h=hubDariTeks(teks,data);if(h&&h!==data.status){console.info('Hubungan dikoreksi dari teks penetapan:',data.status,'→',h);data.status=h}}catch(e){console.warn(e)}
     data._cek=verifikasiTeks(data,teks);data._detik=Math.round((Date.now()-t0)/1000);
@@ -2522,14 +2524,33 @@ NAMA DISAMARKAN: bila nama orang di penetapan disamarkan/dianonimkan (mis. "ANAK
 /* pembaca AI generasi baru lewat server inti (Opus 5.5 teliti / Opus 5 hemat, cadangan otomatis bila ditolak, JSON terpotong diperbaiki);
    bila server inti belum memuat aksi bacaAI → pembaca lama di Code.gs */
 let BACA_AI_ADA=true;
+/* lapisan teks dianggap memadai hanya bila cukup banyak DAN cukup padat dibanding ukuran file: berkas scan yang hanya satu-dua
+   halamannya berteks (mis. formulir ceklis + akta hasil scan) dibaca AI dari gambarnya, bukan dari teks yang sepotong */
+const teksMemadai=(t,file)=>{const n=String(t||'').replace(/\s/g,'').length;return n>1500&&(!file||!file.size||n/(file.size/1048576)>3000)};
+/* PDF hasil scan (tanpa lapisan teks) yang besar dikirim ke AI sebagai gambar halaman JPEG ±1400 px (≈5–10× lebih kecil dari PDF
+   aslinya) → unggah ke server & pembacaan AI jauh lebih cepat; AI membaca PDF scan sebagai gambar juga, jadi isinya sama */
+const GAMBAR_HAL=new WeakMap();
+async function halamanGambar(file){if(GAMBAR_HAL.has(file))return GAMBAR_HAL.get(file);
+  const job=(async()=>{await loadJs(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS.replace('pdf.min.js','pdf.worker.min.js');
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,n=Math.min(pdf.numPages,30),out=[];
+    try{for(let i=1;i<=n;i++){stat(`Menyiapkan halaman ${i}/${n} untuk AI…`);const pg=await pdf.getPage(i),v1=pg.getViewport({scale:1}),sc=Math.min(2.2,1400/Math.max(v1.width,v1.height*0.75)),vp=pg.getViewport({scale:sc});
+      const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+      await pg.render({canvasContext:g,viewport:vp}).promise;out.push(cv.toDataURL('image/jpeg',0.72).split(',')[1]);cv.width=cv.height=0;pg.cleanup()}}
+    finally{pdf.destroy()}return out})();
+  GAMBAR_HAL.set(file,job);job.catch(()=>GAMBAR_HAL.delete(file));return job}
+/* kiriman visual untuk bacaAI: gambar halaman (PDF scan > 2,5 MB) atau PDF/gambar asli */
+async function kirimanVisual(file){const pdf=/pdf/i.test(file.type||file.name||'');
+  if(pdf&&file.size>2.5e6){let teks='';try{teks=await teksPdfBersih(file)}catch(e){}if(!teksMemadai(teks,file))try{return{gambar:await halamanGambar(file)}}catch(e){console.warn('Gambar halaman gagal, kirim PDF utuh:',e)}}
+  const b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(file)});return{b64,mime:file.type||'application/pdf'}}
 /* mode 'cepat' = model teliti (Opus 5.5) dengan effort rendah: jauh lebih cepat untuk teks bersih; hasilnya tetap dicek silang dan
    dibaca ulang dengan effort normal bila ada yang meleset/kurang */
 async function aiExtract(file,teks,mode,ekstra){mode=mode||(teks?'hemat':'teliti');let effort,cepat=false;if(mode==='cepat'){mode='teliti';effort='low';cepat=true}
-  const b64=teks?'':await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(file)});
   const prompt=PROMPT_DATA+(ekstra||''),pr=teks?prompt:await promptBersih(file,prompt);let d=null;
-  if(BACA_AI_ADA&&GAS)try{d=await api('apiImpor','bacaAI',teks?{teks,prompt:pr,mode,effort}:{b64,mime:file.type||'application/pdf',prompt:pr,mode,effort})}
+  const kv=teks||!(BACA_AI_ADA&&GAS)?null:await kirimanVisual(file);
+  if(BACA_AI_ADA&&GAS)try{d=await api('apiImpor','bacaAI',teks?{teks,prompt:pr,mode,effort}:{...kv,prompt:pr,mode,effort})}
     catch(e){if(/tidak dikenal|apiImpor|not a function|belum bisa diambil/i.test(e.message||e))BACA_AI_ADA=false;else throw e}
-  if(!d&&!(BACA_AI_ADA&&GAS))d=teks?await api('apiAnalisaTeks',teks,pr,12000,mode):await api('apiBacaPenetapanAI',b64,file.type||'application/pdf',pr,mode);
+  if(!d&&!(BACA_AI_ADA&&GAS)){const b64=teks?'':await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(file)});
+    d=teks?await api('apiAnalisaTeks',teks,pr,12000,mode):await api('apiBacaPenetapanAI',b64,file.type||'application/pdf',pr,mode)}
   if(!d)throw new Error('AI Claude belum aktif');const n=normAI(d);n._ai=true;n._mode=mode;if(cepat)n._cepat=true;return n}
 
 /* ===== 🔄 Cek lagi penetapan & SIPP =====
@@ -2575,7 +2596,7 @@ async function cekLagi(src,file){const r=cur;if(!r||CL2.jalan)return;const mode=
     if(src!=='sipp'){
       if(src==='drive'){ckProg('Mengambil PDF penetapan dari Drive…');file=fileDariB64(await api('apiAmbilPdf',idDrive(r.linkPenetapan)))}
       ckProg('Membaca teks PDF…');let teks='';try{if(!file.type.startsWith('image/'))teks=bersihTeks(await teksPdfBersih(file))}catch(e){console.warn(e)}
-      const adaTeks=teks.replace(/\s/g,'').length>1500;
+      const adaTeks=teksMemadai(teks,file);
       /* isi BAP disusun bersamaan (hanya bila masih kosong) supaya total waktu tidak bertambah */
       const pb=kosong(r.isiBap)?bapDariPenetapan(file,adaTeks?teks:null).catch(e=>{console.warn(e);return''}):null;
       ckProg(`AI ${mode==='teliti'?'teliti':'hemat'} membaca seluruh penetapan…`);
