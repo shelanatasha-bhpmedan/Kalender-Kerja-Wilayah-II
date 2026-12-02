@@ -481,9 +481,10 @@ const judulBA=(baris,no)=>`<p class="ctr" style="line-height:1.15"><b><u>${baris
 const pecah=t=>String(t).replace(/ (AHLI )/,'<br>$1');
 /* label tempat meterai pada rangkap pertama (rangkap kedua tanpa meterai) */
 const LBL_MTR='<span style="font-size:7pt">Meterai<br>10.000</span>';
-/* pasangan tak terlihat di kolom seberang (spasi lebar-nol) supaya tinggi kedua kolom tetap sama dan nama sejajar */
-const LBL_KOSONG='<span style="font-size:7pt">&#8203;<br>&#8203;</span>';
-const ttd2=(kiri,kanan,namaKiri,namaKanan,nipKiri,nipKanan,tinggi=56,mtr='')=>{kiri=pecah(kiri);kanan=pecah(kanan);const t=mtr?Math.max(20,tinggi-16):tinggi;return `<table class="ttd" style="margin-top:18pt"><tr><td><b>${kiri}</b></td><td><b>${kanan}</b></td></tr><tr><td style="height:${t}pt">${mtr?mtr==='kiri'?LBL_MTR:LBL_KOSONG:''}</td><td>${mtr?mtr==='kanan'?LBL_MTR:LBL_KOSONG:''}</td></tr>
+/* label "bayangan" (teks sama, warna putih — tidak tercetak) di kolom seberang dan di rangkap 2: tinggi baris identik,
+   sehingga nama/saksi sejajar dan rangkap 1 & 2 tata letaknya sama persis */
+const LBL_KOSONG='<span class="bayang" style="font-size:7pt;color:#fff">Meterai<br>10.000</span>';
+const ttd2=(kiri,kanan,namaKiri,namaKanan,nipKiri,nipKanan,tinggi=56,mtr=null)=>{kiri=pecah(kiri);kanan=pecah(kanan);const t=mtr==null?tinggi:Math.max(20,tinggi-16);return `<table class="ttd" style="margin-top:18pt"><tr><td><b>${kiri}</b></td><td><b>${kanan}</b></td></tr><tr><td style="height:${t}pt">${mtr==null?'':mtr==='kiri'?LBL_MTR:LBL_KOSONG}</td><td>${mtr==null?'':mtr==='kanan'?LBL_MTR:LBL_KOSONG}</td></tr>
 <tr><td><b>${namaKiri}</b>${nipKiri?`<br><b>NIP. ${nipKiri}</b>`:''}</td><td><b>${namaKanan}</b>${nipKanan?`<br><b>NIP. ${nipKanan}</b>`:''}</td></tr></table>`};
 const MTR=78; // tinggi ruang tanda tangan bermeterai (pt)
 const KOSONG='&nbsp;'.repeat(44);
@@ -652,7 +653,7 @@ ${bapList(isi.length?r.isiBap:buatBap(r),r)}
     ttd2(esc((p.jabatan||'').toUpperCase()),d.J.toUpperCase(),V(p.nama),V(r.nama),V(p.nip),'')+
 `<p class="ctr" data-keep="1" style="margin-top:22pt"><b>P E R N Y A T A A N</b></p>
 <p style="margin-top:8pt">Saya yang bertanda tangan di bawah ini, dengan ini menyatakan bahwa keterangan-keterangan dan penjelasan tersebut diatas adalah keterangan dan penjelasan yang sebenarnya, bahwa saya mengetahui dan menyadari apabila keterangan-keterangan dan penjelasan tersebut tidak benar adanya, saya bersedia dituntut dihadapan Pengadilan dan menanggung segala akibatnya. Kemudian saya bertanggung jawab sepenuhnya terhadap ${d.w?'Anak di bawah umur yang berada di bawah perwalian':'Terampu yang berada di bawah pengampuan'} saya sebagaimana yang diamanatkan oleh peraturan perundang-undangan.</p>
-<p class="ni" data-keep="ttd" style="margin-left:262pt;margin-top:14pt;text-align:left">${String(r.tglSumpah||'').trim()?`${esc(kota(r))}, ${tgl(r.tglSumpah)}`:tempatTgl(r)}<br>Yang membuat pernyataan,<br>${r._salinan?'<br><br><br><br>':'<br>'+LBL_MTR+'<br><br>'}<b>${V(r.nama)}</b></p>`+saksi(r)}},
+<p class="ni" data-keep="ttd" style="margin-left:262pt;margin-top:14pt;text-align:left">${String(r.tglSumpah||'').trim()?`${esc(kota(r))}, ${tgl(r.tglSumpah)}`:tempatTgl(r)}<br>Yang membuat pernyataan,<br><br>${r._salinan?LBL_KOSONG:LBL_MTR}<br><br><b>${V(r.nama)}</b></p>`+saksi(r)}},
 
   ba:{nama:r=>`BA Penyumpahan ${derive(r).jenisTxt}`,sty:{line:276},fn:r=>{const d=derive(r),m=d.madya;
     return kop()+judulBA(`BERITA ACARA PENYUMPAHAN ${d.jenisTxt.toUpperCase()}`,noManual(r,'nomorBA'))+
@@ -662,7 +663,7 @@ ${bapList(isi.length?r.isiBap:buatBap(r),r)}
 <p class="ctr">----------------------------------------------Demikianlah----------------------------------------------</p>
 <p style="margin-top:6pt">Berita Acara Penyumpahan ${d.jenisTxt} ini diperbuat sebagaimana mestinya, diperbuat diatas kertas yang dibubuhi materai tempel Rp. 10.000,- kemudian ditandatangani sebagaimana mestinya.</p>`+
     /* ruang ttd ±3 cm: cukup untuk meterai tempel + tanda tangan */
-    ttd2('YANG MENGANGKAT SUMPAH',esc((m.jabatan||'').toUpperCase()),V(r.nama),V(m.nama),'',V(m.nip),MTR,r._salinan?'':'kiri')+saksi(r)}},
+    ttd2('YANG MENGANGKAT SUMPAH',esc((m.jabatan||'').toUpperCase()),V(r.nama),V(m.nama),'',V(m.nip),MTR,r._salinan?'-':'kiri')+saksi(r)}},
 
   harta:{nama:r=>'BA Inventarisasi Harta',sty:{line:276},fn:r=>{const d=derive(r),m=d.muda;
     return kop()+judulBA(`BERITA ACARA PENCATATAN/PENDAFTARAN HARTA KEKAYAAN MILIK<br>${d.w?'ANAK DI BAWAH UMUR ATAS NAMA':'TERAMPU AN.'} ${V(d.objek.toUpperCase())}`,noManual(r,'nomorBAHarta'))+
@@ -674,7 +675,7 @@ ${NP('I.',18,'<b>AKTIVA</b>',';margin-top:8pt',1)}
 ${HARTA.map(([k,l,o],i)=>NP('ABCDEF'[i]+'.',36,l+' :',';margin-top:4pt')+daftarHarta(hv(r,k,o))).join('')}
 ${NP('II.',18,'<b>PASSIVA</b>',';margin-top:10pt',1)}<p class="ni" style="margin-left:36pt"><b>HUTANG-HUTANG</b> :</p>${daftarHarta(r.hartaHutang)}
 <p style="margin-top:12pt">Oleh karena tidak ada lagi yang akan dicatat dan didaftar, maka kami akhiri Berita Acara Pencatatan/Pendaftaran Harta kekayaan milik ${d.w?'anak di bawah umur':'terampu'} ini, yang diperbuat diatas kertas yang dibubuhi materai tempel Rp. 10.000,- pada hari dan tanggal yang tersebut diatas, untuk dipergunakan sebagaimana mestinya.</p>`+
-    ttd2(esc((m.jabatan||'').toUpperCase()),d.J.toUpperCase(),V(m.nama),V(r.nama),V(m.nip),'',MTR,r._salinan?'':'kanan')}}
+    ttd2(esc((m.jabatan||'').toUpperCase()),d.J.toUpperCase(),V(m.nama),V(r.nama),V(m.nip),'',MTR,r._salinan?'-':'kanan')}}
 };
 /* kelompok dokumen: dua surat antar (bernomor SPS) + satu Dokumen Penyumpahan (tiap bagian halaman baru) */
 const GRUP={surat:{nama:r=>`Surat Antar ke ${derive(r).J}`,keys:['surat'],tahap:1},lurah:{nama:r=>DOCS.lurah.nama(r),keys:['lurah'],tahap:1},
@@ -1579,7 +1580,7 @@ function fitDok(k,r){r=recDok(r);const D=DOCS[k],sty=D.sty||{},html=sty.tetap?ga
     const out=d.innerHTML;return{f,html:out,tampil:ukurDok(out,sty,f).styled}}
   catch(e){console.warn('Tata letak otomatis dilewati:',e);return{f:FIT_LV[0],html,tampil:html}}}
 
-function rPr(st){const x=(STY.font?`<w:rFonts w:ascii="${STY.font}" w:hAnsi="${STY.font}" w:cs="${STY.font}"/>`:'')+(st.b?'<w:b/><w:bCs/>':'')+(st.i?'<w:i/><w:iCs/>':'')+(st.u?'<w:u w:val="single"/>':'')+(st.sz?`<w:sz w:val="${Math.round(st.sz*2)}"/><w:szCs w:val="${Math.round(st.sz*2)}"/>`:'');return x?`<w:rPr>${x}</w:rPr>`:''}
+function rPr(st){const x=(STY.font?`<w:rFonts w:ascii="${STY.font}" w:hAnsi="${STY.font}" w:cs="${STY.font}"/>`:'')+(st.b?'<w:b/><w:bCs/>':'')+(st.i?'<w:i/><w:iCs/>':'')+(st.u?'<w:u w:val="single"/>':'')+(st.putih?'<w:color w:val="FFFFFF"/>':'')+(st.sz?`<w:sz w:val="${Math.round(st.sz*2)}"/><w:szCs w:val="${Math.round(st.sz*2)}"/>`:'');return x?`<w:rPr>${x}</w:rPr>`:''}
 function tokens(node,st,out){
   for(const n of node.childNodes){
     if(n.nodeType===3){out.push({t:n.nodeValue.replace(/[ \t\n\r]+/g,' '),st});continue}
@@ -1587,7 +1588,7 @@ function tokens(node,st,out){
     if(n.tagName==='BR'){out.push({br:1});continue}
     if(n.tagName==='IMG'){out.push({img:n});continue}
     const s={...st};if(/^(B|STRONG)$/.test(n.tagName))s.b=1;if(/^(I|EM)$/.test(n.tagName))s.i=1;if(n.tagName==='U')s.u=1;
-    if(ptOf(n.style.fontSize))s.sz=ptOf(n.style.fontSize);if(n.style.fontWeight==='bold'||+n.style.fontWeight>=600)s.b=1;
+    if(ptOf(n.style.fontSize))s.sz=ptOf(n.style.fontSize);if(n.classList.contains('bayang'))s.putih=1;if(n.style.fontWeight==='bold'||+n.style.fontWeight>=600)s.b=1;
     tokens(n,s,out)}
   return out}
 function runs(tk){
@@ -1659,9 +1660,14 @@ function blocksXml(html){
       [...el.children].forEach((li,i)=>x+=para(li,{keep:kp&&i<nli-1,utuh:1,noInd:1,left:18+ptOf(el.style.marginLeft),hang:360,after:0,sz,line:lh&&lh<5?Math.round(lh*240):0,prefix:`<w:r><w:t>${el.tagName==='OL'?(el.type==='a'?'abcdefghijklmnop'[i]:i+1)+'.':dash?'-':'•'}</w:t></w:r><w:r><w:tab/></w:r>`}))}
     else if(el.tagName==='BR')x+=spacer(12)}
   return x}
+/* pemisah halaman antar-dokumen: paragrafnya dibuat setipis mungkin agar tidak menyisakan baris kosong di halaman berikutnya */
+const PISAH_HAL='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:r><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr><w:br w:type="page"/></w:r></w:p>';
+/* baris terakhir dokumen tidak perlu "tetap bersama paragraf berikutnya" — kalau dibiarkan, rantai keep tersambung ke dokumen
+   sesudahnya (lewat pemisah halaman) dan halaman terpotong lebih awal; akibatnya rangkap 1 & 2 bisa berbeda tata letaknya */
+const lepasKeepAkhir=x=>{const e=x.lastIndexOf('</w:tbl>'),ekor=e<0?'':x.slice(e),i=e>=0&&!/<w:t[^>]*>[^<]+</.test(ekor)?x.lastIndexOf('<w:tbl>'):x.lastIndexOf('<w:p>');return i<0?x:x.slice(0,i)+x.slice(i).replace(/<w:keepNext\/>/g,'')};
 async function buatDocx(keys,r=cur){
   await loadJs(JSZIP);imgId=1;
-  const body=keys.map(k=>{STY=DOCS[k].sty||{};const F=fitDok(k,r);FIT=F.f;return blocksXml(F.html)}).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');STY={};FIT=FIT_LV[0];
+  const body=keys.map(k=>{STY=DOCS[k].sty||{};const F=fitDok(k,r);FIT=F.f;return lepasKeepAkhir(blocksXml(F.html))}).join(PISAH_HAL);STY={};FIT=FIT_LV[0];
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http:\/\/schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http:\/\/schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http:\/\/schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http:\/\/schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http:\/\/schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr>${DX.page}</w:sectPr></w:body></w:document>`;
   const z=new JSZip();
   z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http:\/\/schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
