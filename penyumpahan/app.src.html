@@ -434,10 +434,10 @@ const lurahNm=r=>{const k=String(r.kelurahan||'').trim().replace(/^(Lurah|Kelura
 /* tembusan kanwil mengikuti provinsi tempat tinggal (seperti format surat Padang → Kanwil Sumatera Barat); Sumatera Utara / tidak diketahui = Pengaturan */
 const kanwilDef=r=>{const p=provinsiBerkas(r);return PROV_DATA[p]&&p!=='Sumatera Utara'?'Kepala Kantor Wilayah Kementerian Hukum '+p:SET.kanwilTembusan};
 const kanwil=r=>r.kanwilTembusan||kanwilDef(r);
-/* tembusan semua surat: Dirjen AHU, Direktur Perdata, Lurah/Camat (bila ada), Pertinggal (bila ada) — Kakanwil tidak lagi ditembuskan.
+/* tembusan semua surat (format lurah seragam: "Lurah Kelurahan X, Kecamatan Y, Kota Z" / "Kepala Desa X, …"): Dirjen AHU, Direktur Perdata, Lurah/Camat (bila ada), Pertinggal (bila ada) — Kakanwil tidak lagi ditembuskan.
    Pemisah ";" hanya di antara butir, butir terakhir tanpa tanda baca. */
 const tembusan=(r,lurah=true,pertinggal=false,jabLurah='')=>{const L=['Direktur Jenderal Administrasi Hukum Umum Kementerian Hukum RI','Direktur Perdata Direktorat Jenderal Administrasi Hukum Umum'];
-  if(lurah){const j=jabLurah?esc(jabLurah):(t=>t?esc(t.jab):lurahNm(r))(tujuanSurat(r));if(String(j).replace(/<[^>]+>/g,'').trim())L.push(j)}if(pertinggal)L.push('Pertinggal');
+  if(lurah){const j=jabLurah?esc(jabLurah):(t=>t&&t.camat?esc(t.jab):esc(jabLurahLengkap(r))||(t?esc(t.jab):lurahNm(r)))(tujuanSurat(r));if(String(j).replace(/<[^>]+>/g,'').trim())L.push(j)}if(pertinggal)L.push('Pertinggal');
   return`<p class="ni" data-keep="1" style="margin-top:22pt;font-size:8pt;line-height:1">Tembusan:</p><ol data-keep="1" style="font-size:8pt;line-height:1">${L.map((x,i)=>`<li>${x}${i<L.length-1?';':''}</li>`).join('')}</ol>`};
 /* tembusan undangan (contoh surat BHP): "Lurah Kelurahan X, Kecamatan Y, Kota Z" / "Kepala Desa X, Kecamatan Y, Kabupaten Z" */
 const jabLurahLengkap=r=>{const w=wilayahLurah(r);if(!w.kel)return'';const desa=/^Desa\b/i.test(w.kel);return[(desa?'Kepala ':'Lurah ')+w.kel,w.kec,w.kota].filter(Boolean).join(', ')};
