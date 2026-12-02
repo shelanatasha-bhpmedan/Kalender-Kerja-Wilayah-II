@@ -479,7 +479,11 @@ const awalanNo=r=>`W.2.AHU.AHU.1-AH.06.0${r.jenis==='Perwalian'?2:3}-`;
 const noManual=(r,f)=>String(r[f]||'').trim()?esc(r[f]):esc(awalanNo(r));
 const judulBA=(baris,no)=>`<p class="ctr" style="line-height:1.15"><b><u>${baris}</u></b><br><b>Nomor : ${no}</b></p><br>`;
 const pecah=t=>String(t).replace(/ (AHLI )/,'<br>$1');
-const ttd2=(kiri,kanan,namaKiri,namaKanan,nipKiri,nipKanan,tinggi=56)=>{kiri=pecah(kiri);kanan=pecah(kanan);return `<table class="ttd" style="margin-top:18pt"><tr><td><b>${kiri}</b></td><td><b>${kanan}</b></td></tr><tr><td style="height:${tinggi}pt"></td><td></td></tr>
+/* label tempat meterai pada rangkap pertama (rangkap kedua tanpa meterai) */
+const LBL_MTR='<span style="font-size:7pt">Meterai<br>10.000</span>';
+/* pasangan tak terlihat di kolom seberang (spasi lebar-nol) supaya tinggi kedua kolom tetap sama dan nama sejajar */
+const LBL_KOSONG='<span style="font-size:7pt">&#8203;<br>&#8203;</span>';
+const ttd2=(kiri,kanan,namaKiri,namaKanan,nipKiri,nipKanan,tinggi=56,mtr='')=>{kiri=pecah(kiri);kanan=pecah(kanan);const t=mtr?Math.max(20,tinggi-16):tinggi;return `<table class="ttd" style="margin-top:18pt"><tr><td><b>${kiri}</b></td><td><b>${kanan}</b></td></tr><tr><td style="height:${t}pt">${mtr?mtr==='kiri'?LBL_MTR:LBL_KOSONG:''}</td><td>${mtr?mtr==='kanan'?LBL_MTR:LBL_KOSONG:''}</td></tr>
 <tr><td><b>${namaKiri}</b>${nipKiri?`<br><b>NIP. ${nipKiri}</b>`:''}</td><td><b>${namaKanan}</b>${nipKanan?`<br><b>NIP. ${nipKanan}</b>`:''}</td></tr></table>`};
 const MTR=78; // tinggi ruang tanda tangan bermeterai (pt)
 const KOSONG='&nbsp;'.repeat(44);
@@ -648,7 +652,7 @@ ${bapList(isi.length?r.isiBap:buatBap(r),r)}
     ttd2(esc((p.jabatan||'').toUpperCase()),d.J.toUpperCase(),V(p.nama),V(r.nama),V(p.nip),'')+
 `<p class="ctr" data-keep="1" style="margin-top:22pt"><b>P E R N Y A T A A N</b></p>
 <p style="margin-top:8pt">Saya yang bertanda tangan di bawah ini, dengan ini menyatakan bahwa keterangan-keterangan dan penjelasan tersebut diatas adalah keterangan dan penjelasan yang sebenarnya, bahwa saya mengetahui dan menyadari apabila keterangan-keterangan dan penjelasan tersebut tidak benar adanya, saya bersedia dituntut dihadapan Pengadilan dan menanggung segala akibatnya. Kemudian saya bertanggung jawab sepenuhnya terhadap ${d.w?'Anak di bawah umur yang berada di bawah perwalian':'Terampu yang berada di bawah pengampuan'} saya sebagaimana yang diamanatkan oleh peraturan perundang-undangan.</p>
-<p class="ni" data-keep="ttd" style="margin-left:262pt;margin-top:14pt;text-align:left">${tempatTgl(r)}<br>Yang membuat pernyataan,<br><br><br><br><br><b>${V(r.nama)}</b></p>`+saksi(r)}},
+<p class="ni" data-keep="ttd" style="margin-left:262pt;margin-top:14pt;text-align:left">${String(r.tglSumpah||'').trim()?`${esc(kota(r))}, ${tgl(r.tglSumpah)}`:tempatTgl(r)}<br>Yang membuat pernyataan,<br>${r._salinan?'<br><br><br><br>':'<br>'+LBL_MTR+'<br><br>'}<b>${V(r.nama)}</b></p>`+saksi(r)}},
 
   ba:{nama:r=>`BA Penyumpahan ${derive(r).jenisTxt}`,sty:{line:276},fn:r=>{const d=derive(r),m=d.madya;
     return kop()+judulBA(`BERITA ACARA PENYUMPAHAN ${d.jenisTxt.toUpperCase()}`,noManual(r,'nomorBA'))+
@@ -658,7 +662,7 @@ ${bapList(isi.length?r.isiBap:buatBap(r),r)}
 <p class="ctr">----------------------------------------------Demikianlah----------------------------------------------</p>
 <p style="margin-top:6pt">Berita Acara Penyumpahan ${d.jenisTxt} ini diperbuat sebagaimana mestinya, diperbuat diatas kertas yang dibubuhi materai tempel Rp. 10.000,- kemudian ditandatangani sebagaimana mestinya.</p>`+
     /* ruang ttd ±3 cm: cukup untuk meterai tempel + tanda tangan */
-    ttd2('YANG MENGANGKAT SUMPAH',esc((m.jabatan||'').toUpperCase()),V(r.nama),V(m.nama),'',V(m.nip),MTR)+saksi(r)}},
+    ttd2('YANG MENGANGKAT SUMPAH',esc((m.jabatan||'').toUpperCase()),V(r.nama),V(m.nama),'',V(m.nip),MTR,r._salinan?'':'kiri')+saksi(r)}},
 
   harta:{nama:r=>'BA Inventarisasi Harta',sty:{line:276},fn:r=>{const d=derive(r),m=d.muda;
     return kop()+judulBA(`BERITA ACARA PENCATATAN/PENDAFTARAN HARTA KEKAYAAN MILIK<br>${d.w?'ANAK DI BAWAH UMUR ATAS NAMA':'TERAMPU AN.'} ${V(d.objek.toUpperCase())}`,noManual(r,'nomorBAHarta'))+
@@ -670,15 +674,17 @@ ${NP('I.',18,'<b>AKTIVA</b>',';margin-top:8pt',1)}
 ${HARTA.map(([k,l,o],i)=>NP('ABCDEF'[i]+'.',36,l+' :',';margin-top:4pt')+daftarHarta(hv(r,k,o))).join('')}
 ${NP('II.',18,'<b>PASSIVA</b>',';margin-top:10pt',1)}<p class="ni" style="margin-left:36pt"><b>HUTANG-HUTANG</b> :</p>${daftarHarta(r.hartaHutang)}
 <p style="margin-top:12pt">Oleh karena tidak ada lagi yang akan dicatat dan didaftar, maka kami akhiri Berita Acara Pencatatan/Pendaftaran Harta kekayaan milik ${d.w?'anak di bawah umur':'terampu'} ini, yang diperbuat diatas kertas yang dibubuhi materai tempel Rp. 10.000,- pada hari dan tanggal yang tersebut diatas, untuk dipergunakan sebagaimana mestinya.</p>`+
-    ttd2(esc((m.jabatan||'').toUpperCase()),d.J.toUpperCase(),V(m.nama),V(r.nama),V(m.nip),'',MTR)}}
+    ttd2(esc((m.jabatan||'').toUpperCase()),d.J.toUpperCase(),V(m.nama),V(r.nama),V(m.nip),'',MTR,r._salinan?'':'kanan')}}
 };
 /* kelompok dokumen: dua surat antar (bernomor SPS) + satu Dokumen Penyumpahan (tiap bagian halaman baru) */
 const GRUP={surat:{nama:r=>`Surat Antar ke ${derive(r).J}`,keys:['surat'],tahap:1},lurah:{nama:r=>DOCS.lurah.nama(r),keys:['lurah'],tahap:1},
   desa:{nama:r=>DOCS.desa.nama(r),keys:['desa'],tahap:1,ket:'Zoompah: wali/pengampu hadir di kantor lurah/desa, BHP memandu lewat Zoom'},
   undangan:{nama:r=>`Undangan Sumpah ke ${derive(r).J}`,keys:['undangan'],tahap:1,ket:'Bila penghadap memohon disumpah di kantor BHP (atau Kanwil / virtual Zoom)'},
-  penyumpahan:{nama:()=>'Dokumen Penyumpahan',keys:['permohonan','bap','ba','harta'],tahap:2,ket:'Permohonan · BAP · BA Sumpah · BA Inventarisasi (tiap bagian halaman baru)'}};
+  penyumpahan:{nama:()=>'Dokumen Penyumpahan',keys:['permohonan','bap','bap2','ba','ba2','harta','harta2'],tahap:2,ket:'Permohonan · BAP · BA Sumpah · BA Inventarisasi — BA masing-masing 2 rangkap, rangkap 1 bermeterai (tiap bagian halaman baru)'}};
 const TAHAP={1:'Sebelum sumpah',2:'Hari penyumpahan',3:'Setelah sumpah'};
 Object.assign(DOCS,DOCS_EXTRA);
+/* BAP, BA Sumpah, BA Inventarisasi dicetak 2 rangkap: rangkap 1 bermeterai, rangkap 2 tanpa meterai */
+['bap','ba','harta'].forEach(k=>{const B=DOCS[k];DOCS[k+'2']={...B,salinan:k,nama:r=>B.nama(r)+' (rangkap 2)',fn:r=>B.fn({...r,_salinan:1})}});
 const kurangGrup=(g,r)=>[...new Set(GRUP[g].keys.flatMap(k=>kurang(k,r)))];
 /* ---------------- isi BAP otomatis (penomoran hierarkis: 1. / a. / 1)) ----------------
    format teks: baris biasa = butir utama; "- " = sub-butir (a., b.); "-- " = sub-sub-butir (1), 2)) */
@@ -1406,7 +1412,7 @@ function renderMain(){
     `<div class="full"><label>Pratinjau penomoran</label><div class="paper" style="padding:14px 18px;min-height:0">${bapList(cur.isiBap||buatBap(cur),cur)}</div></div>`;
   if(tab==='dok')h+=`<div class="full">${paketBerkas()}<div class="docs">${Object.entries(GRUP).map(([g,o])=>{const nf=NOMOR[g],ku=nf?kurang(g,cur):[],nm=o.nama(cur);
     return`<div class="doc"><b>${nm}</b>${o.ket?`<span class="hint">${o.ket}</span>`:''}${nf?(cur[nf]?`<span class="nomor">No. ${esc(cur[nf])}</span>`:ku.length?`<span class="kurang">Belum bisa ambil nomor. Kurang: ${esc(ku.join(', '))}</span>`:`<button class="pri" onclick="ambilNomor('${g}',this)">🔢 Ambil nomor SPS</button>`):`<span class="hint">Nomor BA/BAP diisi manual petugas di hari H (tab 4)</span>`}
-    ${gdocBtn(g,o.keys,nm)}<div style="display:flex;flex-wrap:wrap;gap:6px">${o.keys.map(k=>`<button style="flex:1 1 auto" onclick="preview('${k}')">👁 ${o.keys.length>1?{permohonan:'Permohonan',bap:'BAP',ba:'BA Sumpah',harta:'BA Inventarisasi'}[k]:'Pratinjau'}</button>`).join('')}</div></div>`}).join('')}</div>
+    ${gdocBtn(g,o.keys,nm)}<div style="display:flex;flex-wrap:wrap;gap:6px">${o.keys.filter(k=>!DOCS[k].salinan).map(k=>`<button style="flex:1 1 auto" onclick="preview('${k}')">👁 ${o.keys.length>1?{permohonan:'Permohonan',bap:'BAP',ba:'BA Sumpah',harta:'BA Inventarisasi'}[k]:'Pratinjau'}</button>`).join('')}</div></div>`}).join('')}</div>
     <p class="hint">Kolom kuning = belum diisi. Dokumen dibuat sebagai <b>Google Docs</b> (bisa langsung diedit) di folder Drive berkas ini${cur.folderUrl?` — <a href="${cur.folderUrl}" target="_blank" rel="noopener">📁 buka folder</a>`:''}. Nomor surat antar diambil dari SPS (tanggal hari ini) setelah isian lengkap; nomor BA, BAP dan BA Inventarisasi diisi manual oleh petugas di hari penyumpahan. Semua tercatat di riwayat.</p><div id="prev"></div></div>`;
   if(tab==='riw')h+=`<div class="full"><div id="riw"></div></div>`;
   $('#main').innerHTML=h+'</div>'+navTab(TABS);
