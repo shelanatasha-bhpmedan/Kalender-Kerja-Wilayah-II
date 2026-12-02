@@ -434,7 +434,11 @@ const lurahNm=r=>{const k=String(r.kelurahan||'').trim().replace(/^(Lurah|Kelura
 /* tembusan kanwil mengikuti provinsi tempat tinggal (seperti format surat Padang → Kanwil Sumatera Barat); Sumatera Utara / tidak diketahui = Pengaturan */
 const kanwilDef=r=>{const p=provinsiBerkas(r);return PROV_DATA[p]&&p!=='Sumatera Utara'?'Kepala Kantor Wilayah Kementerian Hukum '+p:SET.kanwilTembusan};
 const kanwil=r=>r.kanwilTembusan||kanwilDef(r);
-const tembusan=(r,lurah=true,pertinggal=false,jabLurah='')=>`<p class="ni" data-keep="1" style="margin-top:22pt;font-size:8pt;line-height:1">Tembusan:</p><ol data-keep="1" style="font-size:8pt;line-height:1"><li>Direktur Jenderal Administrasi Hukum Umum Kementerian Hukum RI;</li><li>Direktur Perdata Direktorat Jenderal Administrasi Hukum Umum;</li><li>${esc(kanwil(r))}${lurah||pertinggal?';':''}</li>${lurah?`<li>${jabLurah?esc(jabLurah):(t=>t?esc(t.jab):lurahNm(r))(tujuanSurat(r))}${pertinggal?';':''}</li>`:''}${pertinggal?'<li>Pertinggal</li>':''}</ol>`;
+/* tembusan semua surat: Dirjen AHU, Direktur Perdata, Lurah/Camat (bila ada), Pertinggal (bila ada) — Kakanwil tidak lagi ditembuskan.
+   Pemisah ";" hanya di antara butir, butir terakhir tanpa tanda baca. */
+const tembusan=(r,lurah=true,pertinggal=false,jabLurah='')=>{const L=['Direktur Jenderal Administrasi Hukum Umum Kementerian Hukum RI','Direktur Perdata Direktorat Jenderal Administrasi Hukum Umum'];
+  if(lurah){const j=jabLurah?esc(jabLurah):(t=>t?esc(t.jab):lurahNm(r))(tujuanSurat(r));if(String(j).replace(/<[^>]+>/g,'').trim())L.push(j)}if(pertinggal)L.push('Pertinggal');
+  return`<p class="ni" data-keep="1" style="margin-top:22pt;font-size:8pt;line-height:1">Tembusan:</p><ol data-keep="1" style="font-size:8pt;line-height:1">${L.map((x,i)=>`<li>${x}${i<L.length-1?';':''}</li>`).join('')}</ol>`};
 /* tembusan undangan (contoh surat BHP): "Lurah Kelurahan X, Kecamatan Y, Kota Z" / "Kepala Desa X, Kecamatan Y, Kabupaten Z" */
 const jabLurahLengkap=r=>{const w=wilayahLurah(r);if(!w.kel)return'';const desa=/^Desa\b/i.test(w.kel);return[(desa?'Kepala ':'Lurah ')+w.kel,w.kec,w.kota].filter(Boolean).join(', ')};
 /* ===== dasar perwalian: penetapan pengadilan (default) atau perwalian menurut undang-undang dari berkas permohonan SKHW =====
@@ -1390,7 +1394,7 @@ function renderMain(){
     `<div><label>Hari/tanggal di BA (otomatis)</label><input disabled value="${tglBA(cur.tglSumpah)}"></div>
     <div><label>Pejabat BA Sumpah <span class="hint">(Kurator min. Ahli Muda / Kepala Seksi Harta Peninggalan)</span></label><select onchange="setv('madya',this.value);renderMain()">${pjOptLayak(cur.madya)}</select>${pjPeringatan(cur.madya)}</div>
     <div><label>Pejabat BA Inventarisasi Harta</label><select onchange="setv('muda',this.value);renderMain()">${pjOptLayak(cur.muda)}</select>${pjPeringatan(cur.muda)}</div>
-    <div><label>Pejabat BAP</label><select onchange="setv('bapOleh',this.value);renderMain()">${pjOptLayak(cur.bapOleh??cur.muda)}</select>${pjPeringatan(cur.bapOleh??cur.muda)}</div>`+F('kanwilTembusan',`Tembusan Kanwil (kosong = ${kanwilDef(cur)})`)+
+    <div><label>Pejabat BAP</label><select onchange="setv('bapOleh',this.value);renderMain()">${pjOptLayak(cur.bapOleh??cur.muda)}</select>${pjPeringatan(cur.bapOleh??cur.muda)}</div>`+
     F('saksi1','Saksi 1 (opsional)')+F('saksi2','Saksi 2 (opsional)')+`<div class="full"><label>Lafaz sumpah (otomatis sesuai agama)</label><textarea disabled>${esc(d.laf)}</textarea></div>`;
   if(tab==='harta')h+=`<div class="full"><h4 style="margin:4px 0">Harta kekayaan ${w?'anak':'terampu'} (untuk BA Inventarisasi & BAP)</h4></div>`+F('pnbpHarta','PNBP sumpah (PP 30/2026) — dikutip di surat antar & undangan','select',['Ada harta — Rp 200.000','Tidak ada harta — Rp 0'])+
     HARTA.map(([k,l,o])=>{if(cur[k]===undefined&&o)cur[k]=cur[o]||'';return F(k,'Aktiva — '+l+' (satu per baris)','area')}).join('')+F('hartaHutang','Passiva — Hutang-hutang (satu per baris)','area')+
@@ -2774,7 +2778,7 @@ function wizard(step){WZ.on=true;$('.wrap').classList.add('wzmode');WZ.step=step
 }
 
 /* ---------------- pengaturan (admin utama) ---------------- */
-function openSet(){if(!isSuper())return;const s=SET;const L={instansi:'Instansi',kanwil:'Kantor wilayah',balai:'Nama balai',alamat:'Alamat',telp:'Telepon',web:'Laman & pos-el',kepala:'Nama Kepala',wa:'Nomor WA layanan',kanwilTembusan:'Tembusan kanwil',dasarPnbp:'Dasar hukum PNBP (dikutip di surat antar & undangan)'};
+function openSet(){if(!isSuper())return;const s=SET;const L={instansi:'Instansi',kanwil:'Kantor wilayah',balai:'Nama balai',alamat:'Alamat',telp:'Telepon',web:'Laman & pos-el',kepala:'Nama Kepala',wa:'Nomor WA layanan',dasarPnbp:'Dasar hukum PNBP (dikutip di surat antar & undangan)'};
   dlg(`<h3>⚙ Pengaturan <span class="tag">Admin Utama</span></h3><div class="grid">
   ${Object.keys(L).map(k=>`<div><label>${L[k]}</label><input value="${esc(s[k])}" oninput="SET['${k}']=this.value"></div>`).join('')}
   ${(k=>`<div><label>Kunjungan Kepulauan Riau — mulai</label><input type="date" value="${esc(k.mulai||'')}" onchange="SET.kepri={...(SET.kepri||{}),mulai:this.value}"></div><div><label>Kunjungan Kepulauan Riau — sampai</label><input type="date" value="${esc(k.sampai||'')}" onchange="SET.kepri={...(SET.kepri||{}),sampai:this.value}"></div>`)({...DEF_SET.kepri,...(s.kepri||{})})}
