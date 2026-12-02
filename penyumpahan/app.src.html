@@ -429,16 +429,16 @@ const LOGO_DEF='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALAAAADGCAIAAAD9rp
 const kop=()=>`<table class="kop"><tr><td class="lg"><img src="${SET.logo||LOGO_DEF}" width="77" height="87" alt="logo"></td><td class="tx">${esc(SET.instansi)}<br>${esc(SET.kanwil)}<br><span class="b">${esc(SET.balai)}</span><br><span class="s">${esc(SET.alamat)}<br>${esc(SET.telp)}<br>${esc(SET.web)}</span></td></tr></table>`;
 /* ---------------- dokumen (sesuai template di folder Drive BHP Medan) ---------------- */
 const WA=()=>`<b>${esc(SET.wa)}</b>`;
-const ttdKepala=()=>`<p class="ni" data-keep="ttd" style="margin-left:262pt;margin-top:20pt;text-align:left">Kepala,<br><br><br><br>${esc(SET.kepala)}</p>`;
+const ttdKepala=(mt=20)=>`<p class="ni" data-keep="ttd" style="margin-left:262pt;margin-top:${mt}pt;text-align:left">Kepala,<br><br><br><br>${esc(SET.kepala)}</p>`;
 const lurahNm=r=>{const k=String(r.kelurahan||'').trim().replace(/^(Lurah|Kelurahan)\s+/i,'');return /^Desa\s/i.test(k)?'Kepala '+V(k):'Lurah '+V(k)};
 /* tembusan kanwil mengikuti provinsi tempat tinggal (seperti format surat Padang → Kanwil Sumatera Barat); Sumatera Utara / tidak diketahui = Pengaturan */
 const kanwilDef=r=>{const p=provinsiBerkas(r);return PROV_DATA[p]&&p!=='Sumatera Utara'?'Kepala Kantor Wilayah Kementerian Hukum '+p:SET.kanwilTembusan};
 const kanwil=r=>r.kanwilTembusan||kanwilDef(r);
 /* tembusan semua surat (format lurah seragam: "Lurah Kelurahan X, Kecamatan Y, Kota Z" / "Kepala Desa X, …"): Dirjen AHU, Direktur Perdata, Lurah/Camat (bila ada), Pertinggal (bila ada) — Kakanwil tidak lagi ditembuskan.
    Pemisah ";" hanya di antara butir, butir terakhir tanpa tanda baca. */
-const tembusan=(r,lurah=true,pertinggal=false,jabLurah='')=>{const L=['Direktur Jenderal Administrasi Hukum Umum Kementerian Hukum RI','Direktur Perdata Direktorat Jenderal Administrasi Hukum Umum'];
+const tembusan=(r,lurah=true,pertinggal=false,jabLurah='',mt=22)=>{const L=['Direktur Jenderal Administrasi Hukum Umum Kementerian Hukum RI','Direktur Perdata Direktorat Jenderal Administrasi Hukum Umum'];
   if(lurah){const j=jabLurah?esc(jabLurah):(t=>t&&t.camat?esc(t.jab):esc(jabLurahLengkap(r))||(t?esc(t.jab):lurahNm(r)))(tujuanSurat(r));if(String(j).replace(/<[^>]+>/g,'').trim())L.push(j)}if(pertinggal)L.push('Pertinggal');
-  return`<p class="ni" data-keep="1" style="margin-top:22pt;font-size:8pt;line-height:1">Tembusan:</p><ol data-keep="1" style="font-size:8pt;line-height:1">${L.map((x,i)=>`<li>${x}${i<L.length-1?';':''}</li>`).join('')}</ol>`};
+  return`<p class="ni" data-keep="1" style="margin-top:${mt}pt;font-size:8pt;line-height:1">Tembusan:</p><ol data-keep="1" style="font-size:8pt;line-height:1">${L.map((x,i)=>`<li>${x}${i<L.length-1?';':''}</li>`).join('')}</ol>`};
 /* tembusan undangan (contoh surat BHP): "Lurah Kelurahan X, Kecamatan Y, Kota Z" / "Kepala Desa X, Kecamatan Y, Kabupaten Z" */
 const jabLurahLengkap=r=>{const w=wilayahLurah(r);if(!w.kel)return'';const desa=/^Desa\b/i.test(w.kel);return[(desa?'Kepala ':'Lurah ')+w.kel,w.kec,w.kota].filter(Boolean).join(', ')};
 /* ===== dasar perwalian: penetapan pengadilan (default) atau perwalian menurut undang-undang dari berkas permohonan SKHW =====
@@ -502,7 +502,7 @@ const baris=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
 /* kosong → baris titik-titik bernomor untuk diisi tangan oleh petugas di lapangan; 4 pt dari subjudul, 2 pt antarbaris (jarak tetap) */
 const garis=(n,left,i)=>`<p class="ni" data-n="${i+1}." data-line="1"${i<n-1?' data-keep="1"':''} style="margin-left:${left}pt;margin-top:${i?2:4}pt;margin-bottom:0">&nbsp;</p>`;
 const daftarHarta=(t,n=3)=>{const b=baris(t);return b.length?b.map((x,i)=>NP((i+1)+'.',54,esc(x))).join(''):[...Array(n)].map((_,i)=>garis(n,54,i)).join('')};
-function head(no,hal,r){return `<table class="hd" style="width:100%;margin-bottom:12pt"><tr><td style="width:70pt">Nomor</td><td>:</td><td>${V(no)}</td><td style="text-align:right">${tgl(r.tanggalSurat)}</td></tr>
+function head(no,hal,r,mt=0,mb=12){return `<table class="hd" style="width:100%;${mt?`margin-top:${mt}pt;`:''}margin-bottom:${mb}pt"><tr><td style="width:70pt">Nomor</td><td>:</td><td>${V(no)}</td><td style="text-align:right">${tgl(r.tanggalSurat)}</td></tr>
 <tr><td>Sifat</td><td>:</td><td>Segera</td><td></td></tr><tr><td>Lampiran</td><td>:</td><td>-</td><td></td></tr>
 <tr><td>Hal</td><td>:</td><td style="width:230pt;text-align:justify">${hal}</td><td></td></tr></table>`}
 /* Kepulauan Riau: penyumpahan dalam satu rentang kunjungan (Pengaturan → Kunjungan Kepulauan Riau) — hari & jam dipilih wali/pengampu */
@@ -527,7 +527,7 @@ const konfirmasiWali=(r,s)=>{const d=derive(r),J=d.J,P=d.pihak,t=tujuanSurat(r),
 const ajakKepri=(r,s)=>{if(!kunjKepri(r))return'';const d=derive(r),J=d.J,P=d.pihak;
   return`<p>Perlu kami sampaikan bahwa Balai Harta Peninggalan Medan hadir sebagai perpanjangan tangan negara untuk mendampingi dan memberikan konsultasi hukum kepada ${s} dalam menjalankan tugas sebagai ${J}. Pengangkatan sumpah ini bukan sekadar formalitas, melainkan bentuk perlindungan hukum bagi ${s}: setelah diambil sumpahnya, kedudukan ${s} sebagai ${J} diakui secara sah, sehingga ${s} dapat bertindak mewakili ${P} di hadapan bank, sekolah, instansi kependudukan, maupun pihak lainnya, serta terlindungi dari kemungkinan prasangka negatif dalam mengelola hak dan harta ${P}. Setelah penyumpahan pun, ${s} tetap dapat berkonsultasi dengan kami apabila menemui kendala dalam mengurus kepentingan ${P}.</p>
 <p>Mengingat Tim Balai Harta Peninggalan Medan berada di Provinsi Kepulauan Riau hanya pada rentang tanggal tersebut, kami mohon dengan hormat kesediaan ${s} untuk memilih hari dan jam yang paling sesuai, kemudian menyampaikannya melalui WhatsApp Layanan Perwalian Pengampuan di nomor ${WA()} sesegera mungkin setelah surat ini diterima. Pengangkatan sumpah dilaksanakan langsung di kediaman ${s}, sehingga ${s} tidak perlu menempuh perjalanan ke kantor kami di Medan. Konfirmasi yang lebih awal akan sangat membantu kami menyusun jadwal kunjungan, sehingga kegiatan dapat berlangsung tepat waktu dan tidak mengganggu aktivitas ${s}.</p>`};
-const yth=(nama,alamat)=>`<p class="ni" style="text-align:left">Yth. <b>${nama}</b><br>di</p><p class="ni" style="margin-left:18pt;max-width:260pt;text-align:left">${alamat}</p><br>`;
+const yth=(nama,alamat,mt=0)=>`<p class="ni" style="text-align:left${mt?`;margin-top:${mt}pt`:''}">Yth. <b>${nama}</b><br>di</p><p class="ni" style="margin-left:18pt;${mt?`margin-top:${mt}pt;`:''}max-width:260pt;text-align:left">${alamat}</p><br>`;
 const syarat=(items,after)=>`<ol style="margin-left:36pt;line-height:1.15">${items.map(x=>`<li>${x}</li>`).join('')}</ol>${after.map((x,i)=>`<p class="ni" style="margin-left:54pt;line-height:1.15;margin-top:6pt">${x}</p>`).join('')}`;
 /* dasar hukum PNBP: PP 30/2026 (berlaku 1 Agustus 2026, menggantikan PP 45/2024); bisa diubah di Pengaturan bila ada peraturan baru */
 const PNBP_LAMA=/Nomor 45 Tahun 2024|Hak Asasi Manusia/i;
@@ -546,21 +546,21 @@ const ALAMAT_RE=/\b(jl|jln|jalan|gg|gang|lorong|lr|desa|kel|kelurahan|dusun|dsn|
 const tempatRumah=r=>{const t=String(r.tempat||'').trim(),a=ALAMAT_RE.test(t)?t:alamatLengkap(r);return a?esc(a.replace(/^Jalan\b/,'Jl.')):V('')};
 const tempatTampil=r=>{if(lokasiSumpah(r)==='rumah')return tempatRumah(r);const t=tempatSumpah(r),kantor=KANTOR_BHP.test(t)&&!r.zoom;
   return kantor?(/ruang/i.test(t)?esc(t.split(/,\s*(?=J(?:a)?l)/i)[0]):'Ruang Rapat Balai Harta Peninggalan Medan')+'<br>'+esc(SET.alamat||'Jl. Listrik No. 10 Medan').replace(/^Jalan\b/,'Jl.'):r.zoomLurah?esc(t)+'<br>(hadir di lokasi; dipandu Balai Harta Peninggalan Medan secara virtual melalui Zoom)':r.zoom?'Virtual (Zoom Meeting)':esc(t)};
-const tabelUndangan=r=>{const tm=tempatTampil(r);
-  return `<table style="margin:0 0 10pt 36pt"><tr><td style="width:100pt">Hari/Tanggal</td><td>:</td><td>${hari(r.tglSumpah)} / ${tgl(r.tglSumpah)}</td></tr>
+const tabelUndangan=(r,rapat)=>{const tm=tempatTampil(r);
+  return `<table style="margin:0 0 ${rapat?0:10}pt 36pt"${rapat?' data-rapat="1"':''}><tr><td style="width:100pt">Hari/Tanggal</td><td>:</td><td>${hari(r.tglSumpah)} / ${tgl(r.tglSumpah)}</td></tr>
 <tr><td>Pukul</td><td>:</td><td>${V(r.waktu)}</td></tr><tr><td>Tempat</td><td>:</td><td>${tm}</td></tr>${r.zoom?`<tr><td>Tautan Zoom</td><td>:</td><td>${esc(r.zoom)}</td></tr>`:''}</table>`};
 const DOCS_EXTRA={
-  undangan:{nama:r=>`Undangan Sumpah ke ${derive(r).J}`,sty:{line:360},fn:r=>{const d=derive(r),s=d.sapa,lbl=d.w?'Anak':'Terampu';
+  undangan:{nama:r=>`Undangan Sumpah ke ${derive(r).J}`,sty:{line:360,tetap:1},fn:r=>{const d=derive(r),s=d.sapa,lbl=d.w?'Anak':'Terampu';
     /* format undangan untuk penghadap yang MEMOHON disumpah (lokasi di kantor BHP / Kanwil / virtual) — sesuai contoh surat BHP Medan */
     const dok=d.w?['Fotokopi Akta Kelahiran Anak;','Fotokopi Kartu Keluarga (KK);','Fotokopi Dokumen Kepemilikan Aset / Harta Kekayaan yang Menjadi Hak Anak;']
       :['Fotokopi Surat Keterangan Kondisi Medis Terampu;','Fotokopi Dokumen Kepemilikan Aset / Harta Kekayaan Terampu;'];
-    return kop()+head(r.nomorUndangan,`Undangan Pengambilan Sumpah<br>${d.J} dan Inventarisasi Harta`,r)+yth(`${s} ${V(r.nama)}`,V(alamatLengkap(r)||r.alamat))+
-`<p>${penetapan(r)}, ${s} ${ditunjuk(r)} ${d.J} atas ${d.w?'anak di bawah umur bernama ':''}<b>${V(d.objek)}</b> (selanjutnya disebut sebagai "${lbl}"), serta dengan memperhatikan surat permohonan${r.tglPermohonan?' tertanggal '+tgl(r.tglPermohonan):''} yang ${s.toLowerCase()} ajukan kepada Balai Harta Peninggalan Medan, kami mengundang ${s} untuk hadir dalam kegiatan Pengangkatan Sumpah tersebut${r.zoom||r.zoomLurah?' yang dilaksanakan secara virtual (daring)':''} pada:</p>`+tabelUndangan(r)+
-`<p>Guna kelengkapan administrasi Berita Acara Penyumpahan dan Pencatatan Harta sesuai ketentuan peraturan perundang-undangan, kami memohon kesediaan ${s} untuk membawa dokumen pendukung pada saat kegiatan, yang meliputi:</p>`+
+    return kop()+head(r.nomorUndangan,`Undangan Pengambilan Sumpah<br>${d.J} dan Inventarisasi Harta`,r,12,21)+yth(`${s} ${V(r.nama)}`,V(alamatLengkap(r)||r.alamat),12)+
+`<p style="line-height:1.15;margin-top:12pt;margin-bottom:10pt">${penetapan(r)}, ${s} ${ditunjuk(r)} ${d.J} atas ${d.w?'anak di bawah umur bernama ':''}<b>${V(d.objek)}</b> (selanjutnya disebut sebagai "${lbl}"), serta dengan memperhatikan surat permohonan${r.tglPermohonan?' tertanggal '+tgl(r.tglPermohonan):''} yang ${s.toLowerCase()} ajukan kepada Balai Harta Peninggalan Medan, kami mengundang ${s} untuk hadir dalam kegiatan Pengangkatan Sumpah tersebut${r.zoom||r.zoomLurah?' yang dilaksanakan secara virtual (daring)':''} pada:</p>`+tabelUndangan(r,1)+
+`<p style="line-height:1.15;margin-top:12pt">Guna kelengkapan administrasi Berita Acara Penyumpahan dan Pencatatan Harta sesuai ketentuan peraturan perundang-undangan, kami memohon kesediaan ${s} untuk membawa dokumen pendukung pada saat kegiatan, yang meliputi:</p>`+
     syarat([...(r.zoomLurah?['Hadir di lokasi 30 (tiga puluh) menit sebelum acara dimulai untuk keperluan verifikasi data dan uji coba kesiapan perangkat;','Membawa Kartu Tanda Penduduk (KTP) asli untuk ditunjukkan kepada petugas pendamping di lokasi;']:[]),...dok,'Fotokopi Kartu Tanda Penduduk (KTP) 2 (dua) orang saksi dari pihak Kepala Lingkungan dan/atau Keluarga;',
       'Meterai senilai Rp 10.000,- (Sepuluh Ribu Rupiah) sebanyak 4 (empat) lembar;',
       ...(r.zoomLurah?['Mengenakan pakaian formal, rapi, dan sopan;']:[]),pnbpUndangan(r,d)],[])+
-`<p style="margin-top:10pt">Demikian surat pemberitahuan ini kami sampaikan. Untuk informasi lebih lanjut, ${s} dapat menghubungi <i>Contact Person</i> (WhatsApp) Layanan Perwalian dan Pengampuan di nomor: ${WA()}. Atas perhatian dan kesediaan ${s}, kami ucapkan terima kasih.</p>`+ttdKepala()+tembusan(r,!!String(r.kelurahan||'').trim(),true,jabLurahLengkap(r))}}};
+`<p style="line-height:1.15;margin-top:17.5pt">Demikian surat pemberitahuan ini kami sampaikan. Untuk informasi lebih lanjut, ${s} dapat menghubungi <i>Contact Person</i> (WhatsApp) Layanan Perwalian dan Pengampuan di nomor: ${WA()}. Atas perhatian dan kesediaan ${s}, kami ucapkan terima kasih.</p>`+ttdKepala(35)+tembusan(r,!!String(r.kelurahan||'').trim(),true,jabLurahLengkap(r),38.5)}}};
 /* Zoompah di kantor lurah/desa: wali/pengampu hadir di kantor lurah/desa, BHP Medan memandu dari kantor lewat Zoom
    (format: Permohonan Fasilitasi Tempat dan Pendampingan Pengambilan Sumpah Wali Secara Virtual) */
 const kantorLurahTxt=r=>{const t=tujuanSurat(r);if(!t||!t.jab)return 'Kantor '+lurahNm(r).replace(/^Lurah\s+/,'').replace(/^Kepala\s+/,'');
@@ -1536,6 +1536,8 @@ function fitDok(k,r){r=recDok(r);const D=DOCS[k],sty=D.sty||{},html=D.fn(r);
     /* 1) jumlah halaman yang PASTI tercapai (dihitung dengan halaman 10% lebih pendek dari perkiraan). Dirapatkan seperlunya saja:
           untuk hemat satu halaman, atau bila perkiraan normal pas-pasan (bisa meluber dan tanda tangan terdorong ke halaman baru) */
     const pasti=Math.min(...R.map(x=>x.aman));let i=R.findIndex(x=>x.aman===pasti),f=LV[i],S=R[i];
+    /* spasi baku (mengikuti contoh surat): hanya dirapatkan bila perlu supaya muat, tidak pernah direnggangkan */
+    if(sty.tetap)return{f,html,tampil:S.styled};
     /* pas-pasan dan tidak bisa dipastikan dengan merapatkan: rencanakan untuk kemungkinan terburuk (penutup + tanda tangan pindah
        halaman) supaya halaman sebelumnya tetap terisi — hasilnya rapi baik muat maupun meluber */
     const ragu=i===0&&R0.aman>R0.hal,P=x=>ragu?x.pes:x,cap=ragu?HAL_PT*RAPAT_AMAN:HAL_PT;
@@ -1610,12 +1612,12 @@ function tableXml(t,ikut=[]){
     const mx=rows.map(r=>Math.max(...[...r.cells].map((c,ci)=>c.textContent.trim()?nb(c,ci):1)));
     const tc=[...Array(n)].map((_,ci)=>`<w:tc><w:tcPr><w:tcW w:w="${cols[ci]}" w:type="dxa"/></w:tcPr>${rows.map((r,ri)=>{const c=r.cells[ci],h=ptOf(r.cells[0].style.height)||ptOf(c.style.height),k=c.textContent.trim()?nb(c,ci):1;
       return (r._mt?spacer(r._mt,1):'')+para(c,{jc:r.closest('table').classList.contains('ctr')?'center':'left',noInd:1,after:0,line:STY.tline||276,keep:1})+(mx[ri]>k?spacer((mx[ri]-k)*(STY.tline||276)/240*12*1.149,1):'')+(h>14?spacer(h-14,1):'')}).join('')}</w:tc>`).join('');
-    return (mt?spacer(mt,ttd):'')+`<w:tbl><w:tblPr><w:tblW w:w="${tot}" w:type="dxa"/><w:tblInd w:w="${tw(indL)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBorders}<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${tc}</w:tr></w:tbl>`+spacer(mb)}
+    return (mt?spacer(mt,ttd):'')+`<w:tbl><w:tblPr><w:tblW w:w="${tot}" w:type="dxa"/><w:tblInd w:w="${tw(indL)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBorders}<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${tc}</w:tr></w:tbl>`+(t.dataset.rapat?'':spacer(mb))}
   if(ikut.length)return null;
   const body=rows.map((r,ri)=>{let i=0;const h=Math.max(...[...r.cells].map(c=>ptOf(c.style.height)),0);
     return `<w:tr><w:trPr><w:cantSplit/>${h?`<w:trHeight w:val="${tw(h)}"/>`:''}</w:trPr>${[...r.cells].map(c=>{const sp=c.colSpan||1,cw=cols.slice(i,i+sp).reduce((a,b)=>a+b,0);i+=sp;
       return `<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/>${sp>1?`<w:gridSpan w:val="${sp}"/>`:''}</w:tcPr>${para(c,{jc:ttd&&t.classList.contains('ctr')?'center':'left',noInd:1,after:ttd?0:40,line:STY.tline||276,keep:ri<rows.length-1&&(ttd||rows.length<=8)})}</w:tc>`}).join('')}</w:tr>`}).join('');
-  return (mt?spacer(mt,ttd):'')+`<w:tbl><w:tblPr><w:tblW w:w="${tot}" w:type="dxa"/><w:tblInd w:w="${tw(indL)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBorders}<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid>${body}</w:tbl>`+spacer(mb)}
+  return (mt?spacer(mt,ttd):'')+`<w:tbl><w:tblPr><w:tblW w:w="${tot}" w:type="dxa"/><w:tblInd w:w="${tw(indL)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBorders}<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid>${body}</w:tbl>`+(t.dataset.rapat?'':spacer(mb))}
 function blocksXml(html){
   const root=new DOMParser().parseFromString(`<div>${html}</div>`,'text/html').body.firstChild;let x='';const dipakai=new Set();
   const isTtd=e=>e&&e.tagName==='TABLE'&&e.classList.contains('ttd');
