@@ -566,7 +566,7 @@ const DOCS_EXTRA={
 const kantorLurahTxt=r=>{const t=tujuanSurat(r);if(!t||!t.jab)return 'Kantor '+lurahNm(r).replace(/^Lurah\s+/,'').replace(/^Kepala\s+/,'');
   const nm='Kantor '+String(t.jab).replace(/^Lurah\s+/i,'').replace(/^Kepala\s+/i,''),a=String(t.di||'').replace(/<br\s*\/?>/g,', ').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').trim();
   return !a||/^tempat$/i.test(a)?nm:nm+', '+a};
-DOCS_EXTRA.desa={nama:r=>(t=>t&&t.camat?'Permohonan Zoompah ke Camat':'Permohonan Zoompah ke Lurah/Desa')(r&&tujuanSurat(r)),sty:{line:360},fn:r=>{const d=derive(r),J=d.J,s=d.sapa,t=tujuanSurat(r)||{pj:'Lurah',kt:'Kelurahan',jab:'',di:'Tempat'},pj=t.pj,kt=t.kt;
+DOCS_EXTRA.desa={nama:r=>(t=>t&&t.camat?'Permohonan Zoompah ke Camat':'Permohonan Zoompah ke Lurah/Desa')(r&&tujuanSurat(r)),sty:{line:360,tetap:1},fn:r=>{const d=derive(r),J=d.J,s=d.sapa,t=tujuanSurat(r)||{pj:'Lurah',kt:'Kelurahan',jab:'',di:'Tempat'},pj=t.pj,kt=t.kt;
   return kop()+head(r.nomorUndDesa,`Permohonan Fasilitasi Tempat dan Pendampingan Pengambilan Sumpah ${J} Secara Virtual (Zoom)`,r)+yth(t.jab?esc(t.jab):'Lurah '+V(''),t.di)+
 `<p>${penetapan(r)}, <b>${d.w?s+' ':''}${V(r.nama)}</b> ${ditunjuk(r)} ${J} atas <b>${V(d.objek)}</b>. Bersama ini kami sampaikan bahwa Balai Harta Peninggalan Medan bermaksud melaksanakan prosesi pengambilan sumpah dimaksud secara virtual (media telekonferensi melalui aplikasi Zoom).</p>
 <p>Sehubungan dengan hal tersebut, mengingat ${J} merupakan warga yang berdomisili di lingkungan ${V(r.kelurahan||(t.jab||'').replace(/^(Lurah|Camat|Kepala Desa)\s+/,''))}, kami memohon bantuan dan dukungan Bapak/Ibu ${pj} beserta jajaran untuk memfasilitasi tempat serta sarana berupa perangkat komputer/laptop atau telepon pintar, koneksi internet, dan ruang yang representatif guna mendukung kelancaran jalannya penyumpahan.</p>
@@ -608,7 +608,7 @@ ${tbl([[esc(jp.replace(/\s+/g,' ')),esc(kotaPg)],['Nomor Penetapan',V(r.nomorPen
 <p style="text-indent:0;margin-top:8pt">Demikian permohonan ini saya ajukan. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.</p>
 <p class="ni" data-keep="ttd" style="margin-left:262pt;margin-top:12pt;text-align:left">Pemohon,<br><br><span style="font-size:7pt">Materai<br>10000</span><br><br>(${tc(r.nama)||V('')})</p>`}},
 
-  surat:{nama:r=>`Surat Antar ke ${derive(r).J}`,sty:{line:360},fn:r=>{r={...r,zoom:''};const d=derive(r),s=d.sapa,J=d.J,w=d.w,P=d.pihak;
+  surat:{nama:r=>`Surat Antar ke ${derive(r).J}`,sty:{line:360,tetap:1},fn:r=>{r={...r,zoom:''};const d=derive(r),s=d.sapa,J=d.J,w=d.w,P=d.pihak;
     return kop()+head(r.nomorSurat,`Pengambilan Sumpah ${J} Dan Inventarisasi Harta`,r)+yth(`${s} ${V(r.nama)}`,V(alamatLengkap(r)||r.alamat))+
 `<p>${penetapan(r)}, ${s} ${ditunjuk(r)} ${J} atas <b>${V(d.objek)}</b> (selanjutnya disebut sebagai "${P}").</p>
 <p>Berkaitan dengan ${skhw(r)?'hal':'penetapan'} tersebut, Balai Harta Peninggalan Medan sangat menghargai serta mendukung penuh kesediaan ${s} dalam menjalankan tugas sebagai ${J}. Berdasarkan amanat Pasal ${w?366:449} Kitab Undang-Undang Hukum Perdata (KUHPerdata), BHP bertugas sebagai ${J} Pengawas. Peran kami adalah mendampingi dan memberikan konsultasi hukum kepada ${s} guna memastikan bahwa pengelolaan aset dan perlindungan hak ${P} berjalan dengan baik serta melindungi ${s} dari kemungkinan prasangka negatif dari pihak lain.</p>
@@ -623,7 +623,7 @@ ${tbl([[esc(jp.replace(/\s+/g,' ')),esc(kotaPg)],['Nomor Penetapan',V(r.nomorPen
       tanpaHarta(r)?`Biaya Penerimaan Negara Bukan Pajak (PNBP) untuk layanan Berita Acara Penyumpahan ${d.jenisTxt} yang tidak disertai harta sebesar Rp 0,- (nihil/tidak dipungut biaya) dan Biaya 4 (empat) lembar Meterai senilai Rp 40.000,- (Empat Puluh Ribu Rupiah).`:`Biaya Penerimaan Negara Bukan Pajak (PNBP) sebesar Rp 200.000,- (Dua Ratus Ribu Rupiah) untuk layanan Berita Acara Penyumpahan ${d.jenisTxt} dan Biaya 4 (empat) lembar Meterai senilai Rp 40.000,- (Empat Puluh Ribu Rupiah).`],tanpaHarta(r)?[pnbpTxt()]:[pnbpTxt(),BILLING])+
 (tanpaJadwal(r)?`<p style="margin-top:10pt">Demikian kami sampaikan. Besar harapan kami atas kesediaan ${s} untuk segera memberikan konfirmasi, agar tujuan permohonan dapat terlaksana dan hak ${P} terlindungi dengan baik. Atas perhatian dan kerja sama ${s}, kami ucapkan terima kasih.</p>`:`<p style="margin-top:10pt">Demikian surat pemberitahuan ini kami sampaikan. Untuk informasi lebih lanjut, ${s} dapat menghubungi <i>Contact Person</i> (WhatsApp) Layanan Perwalian di nomor: ${WA()}. Atas perhatian dan kesediaan ${s}, kami ucapkan terima kasih.</p>`)+ttdKepala()+tembusan(r)}},
 
-  lurah:{nama:r=>(t=>t&&t.camat?'Surat Antar ke Camat':'Surat Antar ke Lurah')(r&&tujuanSurat(r)),sty:{line:360},fn:r=>{r={...r,zoom:''};const d=derive(r),J=d.J,s=d.sapa,P=d.pihak,kp=kunjKepri(r),t=tujuanSurat(r)||{pj:'Lurah',kt:'Kelurahan',jab:'',di:'Tempat'},pj=t.pj,kt=t.kt;
+  lurah:{nama:r=>(t=>t&&t.camat?'Surat Antar ke Camat':'Surat Antar ke Lurah')(r&&tujuanSurat(r)),sty:{line:360,tetap:1},fn:r=>{r={...r,zoom:''};const d=derive(r),J=d.J,s=d.sapa,P=d.pihak,kp=kunjKepri(r),t=tujuanSurat(r)||{pj:'Lurah',kt:'Kelurahan',jab:'',di:'Tempat'},pj=t.pj,kt=t.kt;
     return kop()+head(r.nomorLurah,'Koordinasi Terkait Pengambilan Sumpah dan Inventarisasi Harta',r)+yth(t.jab?esc(t.jab):'Lurah '+V(''),t.di)+
 `<p>${penetapan(r)}, <b>${d.w?s+' ':''}${V(r.nama)}</b> ${ditunjuk(r)} ${J} atas <b>${V(d.objek)}</b> (selanjutnya disebut sebagai "${P}"). Adapun ${J} tersebut merupakan warga yang berdomisili di lingkungan ${V(r.kelurahan||(t.jab||'').replace(/^(Lurah|Camat|Kepala Desa)\s+/,(m,x)=>x==='Camat'?'Kecamatan ':'Kelurahan '))}.</p>`+
 (d.w?`<p>Berdasarkan amanat KUHPerdata, BHP bertugas sebagai Wali Pengawas dalam rangka mendampingi dan memberikan konsultasi hukum kepada Wali guna memastikan bahwa pengelolaan aset dan perlindungan hak Anak berjalan dengan baik serta melindungi Wali dari kemungkinan prasangka negatif dari pihak lain.</p>
@@ -1444,6 +1444,8 @@ let STY={};
    Ruang tanda tangan/meterai tidak pernah dikecilkan. */
 /* tingkat rapat — pertama hanya baris titik-titik isian kosong (BA Harta) 24→20→18 pt (jarak antarbaris tetap 2 pt), baru teks;
    paling rapat 0,9× spasi / 0,5× jarak */
+/* surat berspasi baku: yang dirapatkan lebih dulu jarak antarparagraf, baru spasi baris (paling rapat ±1,0) */
+const FIT_TETAP=[{line:1,gap:1,dot:18},{line:1,gap:.75,dot:18},{line:1,gap:.5,dot:18},{line:.95,gap:.4,dot:18},{line:.92,gap:.3,dot:18},{line:.9,gap:.25,dot:18},{line:.86,gap:.25,dot:18},{line:.82,gap:.25,dot:18}];
 const FIT_LV_LEBAR=[{line:.86,gap:.8,dot:18},{line:.8,gap:.6,dot:18},{line:.76,gap:.5,dot:18}];
 const FIT_LV=[{line:1,gap:1,dot:24},{line:1,gap:1,dot:20},{line:1,gap:1,dot:18},{line:.94,gap:.7,dot:18},{line:.9,gap:.5,dot:18}];
 /* tingkat renggang (seragam satu dokumen): spasi baris 1,15 → paling renggang ±1,35, jarak antarparagraf ikut melebar —
@@ -1529,9 +1531,24 @@ function kelBaku(r){if(!r||!isKepri(r)||!isBatam(r))return r;const w=wilBaku(r);
 const recDok=r=>{const a=alamatEf(r),o={...r,alamat:rapiAlamat(a||r.alamat),kelurahan:rapiAlamat(r.kelurahan)};
   if(isKepri(r)&&isBatam(r)){const w=wilBaku(o);if(w.kel||w.kec){const s=susunAlamatBatam(o.alamat,w);if(s)o.alamat=s;
     o.kelurahan=[w.kel?'Kelurahan '+w.kel:'',w.kec?'Kecamatan '+w.kec:'','Kota Batam'].filter(Boolean).join(', ')}}if(r.alamatKelurahan)o.alamatKelurahan=rapiAlamat(r.alamatKelurahan);return o};
-function fitDok(k,r){r=recDok(r);const D=DOCS[k],sty=D.sty||{},html=D.fn(r);
+/* surat berspasi baku (mengikuti contoh Undangan BHP Medan): isi 1,15 dengan jarak 12 pt antarparagraf, tabel jadwal menempel,
+   Yth/kepala/tanda tangan/tembusan berjarak tetap. Hanya mengisi gaya yang belum ditulis di template. */
+function gayaTetap(html){const d=new DOMParser().parseFromString(`<div>${html}</div>`,'text/html').body.firstChild,E=[...d.children];let isi=false;
+  E.forEach((e,i)=>{const s=e.style,tx=e.textContent.trim(),nx=E[i+1];
+    if(e.tagName==='TABLE'){if(e.classList.contains('kop')||e.classList.contains('ttd'))return;
+      if(e.classList.contains('hd')){s.marginTop='12pt';s.marginBottom='21pt';return}
+      s.marginTop='0';s.marginBottom='0';e.dataset.rapat='1';const pv=E[i-1];if(pv&&pv.tagName==='P'&&!pv.style.marginBottom)pv.style.marginBottom='10pt';return}
+    if(e.tagName!=='P')return;
+    if(e.dataset.keep==='ttd'){s.marginTop='35pt';return}
+    if(/^Tembusan\s*:/.test(tx)){s.marginTop='38.5pt';return}
+    if(!isi&&e.classList.contains('ni')&&s.textAlign==='left'){if(!s.marginTop)s.marginTop='12pt';return}
+    if(s.marginLeft)return;isi=true;
+    if(!s.lineHeight)s.lineHeight='1.15';
+    if(/^Demikian\b/.test(tx))s.marginTop='17.5pt';else if(!s.marginTop)s.marginTop='12pt'});
+  return d.innerHTML}
+function fitDok(k,r){r=recDok(r);const D=DOCS[k],sty=D.sty||{},html=sty.tetap?gayaTetap(D.fn(r)):D.fn(r);
   /* surat berspasi dasar 1,5 boleh dirapatkan sampai ±1,15 supaya tidak menyisakan halaman terakhir yang hanya berisi penutup & tanda tangan */
-  const lebar=(sty.line||360)>=340,LV=lebar?FIT_LV.concat(FIT_LV_LEBAR):FIT_LV;
+  const lebar=(sty.line||360)>=340,LV=sty.tetap?FIT_TETAP:lebar?FIT_LV.concat(FIT_LV_LEBAR):FIT_LV;
   try{const R=LV.map(f=>ukurDok(html,sty,f)),R0=R[0];
     /* 1) jumlah halaman yang PASTI tercapai (dihitung dengan halaman 10% lebih pendek dari perkiraan). Dirapatkan seperlunya saja:
           untuk hemat satu halaman, atau bila perkiraan normal pas-pasan (bisa meluber dan tanda tangan terdorong ke halaman baru) */
