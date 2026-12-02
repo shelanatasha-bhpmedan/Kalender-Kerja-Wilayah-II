@@ -956,9 +956,12 @@ function menuUser(){dlg(`<h3>👤 ${esc(ME.nama)}</h3><p class="hint">Username: 
 /* ===== nomor SPS memakai akun SPS pegawai yang login (NIP) — per Desember 2026 akun per bagian dinonaktifkan ===== */
 async function ambilNomorSps(id,f,inf){if(!GAS)return api('apiAmbilNomor',id,f,inf);
   try{return await api('apiImpor','ambilNomor',id,f,inf)}catch(e){if(/tidak dikenal|apiImpor|belum bisa diambil/i.test(e.message||e))return api('apiAmbilNomor',id,f,inf);throw e}}
-async function dlgAkunSps(){if(!GAS)return toast('Hanya tersedia di aplikasi online');let x;try{x=await api('apiImpor','spsAkunInfo')}catch(e){return alert(e.message||e)}
+async function dlgAkunSps(){if(!GAS)return toast('Hanya tersedia di aplikasi online');
+  dlg(`<div style="text-align:center;padding:24px 8px"><div class="spin"></div><b>Memuat akun SPS…</b><p class="hint">Mencari NIP Anda di daftar pegawai (beberapa detik pertama kali).</p></div>`);let x;
+  try{x=await api('apiImpor','spsAkunInfo')}catch(e){x={nama:ME.nama,nip:'',passSaya:false,passAwal:false,galat:String(e.message||e)}}
   dlg(`<form onsubmit="event.preventDefault();simpanAkunSps(this)"><h3>🔢 Akun SPS saya</h3>
   <p class="hint">Nomor surat diambil dari SPS (sps.batamen.com) memakai <b>akun SPS Anda sendiri</b> — login dengan NIP. NIP diambil otomatis dari daftar pegawai.</p>
+  ${x.galat?`<p style="background:#fdecea;color:#922;border-radius:8px;padding:8px 10px;font-size:13px">Server belum bisa membaca akun SPS: ${esc(x.galat)}${/tidak dikenal|belum bisa diambil/i.test(x.galat)?' — server sedang memuat versi terbaru, coba lagi 5–10 menit lagi.':''}</p>`:''}
   <label>NIP</label><input name="nip" inputmode="numeric" value="${esc(x.nip||'')}" placeholder="${x.nip?'':'NIP tidak ditemukan di daftar pegawai — isi di sini'}">
   <label style="margin-top:8px">Kata sandi SPS saya <span class="hint">(${x.passSaya?'tersimpan — isi hanya bila ingin mengganti':x.passAwal?'kosong = memakai kata sandi awal dari Admin Utama':'belum ada — isi kata sandi SPS Anda'})</span></label><input name="pass" type="password" autocomplete="new-password">
   ${isSuper()?`<label style="margin-top:8px">Kata sandi awal SPS untuk semua pegawai <span class="hint">(Admin Utama · ${x.passAwal?'tersimpan':'belum diisi'})</span></label><input name="passAwal" type="password" autocomplete="new-password" placeholder="kata sandi awal dari Subbag Umum">`:''}
