@@ -952,7 +952,21 @@ async function pulihkanSemua(btn){const L=DB.filter(r=>r._dihapus&&LIST_TAMPIL.i
   catat('PULIHKAN','','',`${n} berkas dipulihkan sekaligus`).catch(()=>{});toast(`${n} berkas dipulihkan`);if(cur&&!cur._dihapus)cur=null;renderMain();renderList()}
 let LIST_TAMPIL=[];
 function menuUser(){dlg(`<h3>👤 ${esc(ME.nama)}</h3><p class="hint">Username: <b>${esc(ME.username)}</b> · ${isSuper()?'Admin Utama (akses penuh)':'Admin'}</p>
-  <p style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="gantiPassword()">🔑 Ganti password</button><button onclick="logout()" style="color:var(--warn)">⎋ Keluar</button><button onclick="dlgClose()">Tutup</button></p>`)}
+  <p style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="gantiPassword()">🔑 Ganti password</button><button onclick="dlgAkunSps()">🔢 Akun SPS saya</button><button onclick="logout()" style="color:var(--warn)">⎋ Keluar</button><button onclick="dlgClose()">Tutup</button></p>`)}
+/* ===== nomor SPS memakai akun SPS pegawai yang login (NIP) — per Desember 2026 akun per bagian dinonaktifkan ===== */
+async function ambilNomorSps(id,f,inf){if(!GAS)return api('apiAmbilNomor',id,f,inf);
+  try{return await api('apiImpor','ambilNomor',id,f,inf)}catch(e){if(/tidak dikenal|apiImpor|belum bisa diambil/i.test(e.message||e))return api('apiAmbilNomor',id,f,inf);throw e}}
+async function dlgAkunSps(){if(!GAS)return toast('Hanya tersedia di aplikasi online');let x;try{x=await api('apiImpor','spsAkunInfo')}catch(e){return alert(e.message||e)}
+  dlg(`<form onsubmit="event.preventDefault();simpanAkunSps(this)"><h3>🔢 Akun SPS saya</h3>
+  <p class="hint">Nomor surat diambil dari SPS (sps.batamen.com) memakai <b>akun SPS Anda sendiri</b> — login dengan NIP. NIP diambil otomatis dari daftar pegawai.</p>
+  <label>NIP</label><input name="nip" inputmode="numeric" value="${esc(x.nip||'')}" placeholder="${x.nip?'':'NIP tidak ditemukan di daftar pegawai — isi di sini'}">
+  <label style="margin-top:8px">Kata sandi SPS saya <span class="hint">(${x.passSaya?'tersimpan — isi hanya bila ingin mengganti':x.passAwal?'kosong = memakai kata sandi awal dari Admin Utama':'belum ada — isi kata sandi SPS Anda'})</span></label><input name="pass" type="password" autocomplete="new-password">
+  ${isSuper()?`<label style="margin-top:8px">Kata sandi awal SPS untuk semua pegawai <span class="hint">(Admin Utama · ${x.passAwal?'tersimpan':'belum diisi'})</span></label><input name="passAwal" type="password" autocomplete="new-password" placeholder="kata sandi awal dari Subbag Umum">`:''}
+  <p class="hint" style="margin-top:6px">Kata sandi disimpan di server dan tidak ditampilkan kembali. Bila sudah mengganti kata sandi di SPS, perbarui juga di sini.</p>
+  <p style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px"><button type="button" onclick="tesAkunSps(this)">🔌 Tes login</button><button type="button" onclick="dlgClose()">Tutup</button><button class="pri">Simpan</button></p></form>`)}
+async function simpanAkunSps(f){const o={nip:f.nip.value.trim(),pass:f.pass.value};if(f.passAwal)o.passAwal=f.passAwal.value;
+  try{await api('apiImpor','spsAkunAtur',o);toast('Akun SPS disimpan');dlgClose()}catch(e){alert(e.message||e)}}
+async function tesAkunSps(b){b.disabled=true;b.textContent='Menghubungi SPS…';try{toast(await api('apiImpor','spsTesSaya'))}catch(e){alert(e.message||e)}finally{b.disabled=false;b.textContent='🔌 Tes login'}}
 function gantiPassword(wajib){dlg(`<form onsubmit="event.preventDefault();simpanPwd(this)"><h3>🔑 ${wajib?'Buat password baru (wajib saat login pertama)':'Ganti password'}</h3>
   <label>Password lama / sementara</label><input name="a" type="password" required><label style="margin-top:8px">Password baru (min. 8 karakter)</label><input name="b" type="password" minlength="8" required>
   <label style="margin-top:8px">Ulangi password baru</label><input name="c" type="password" minlength="8" required><p class="err hint" style="color:var(--warn)"></p>
@@ -1158,7 +1172,7 @@ async function jalankanOtomatis(tglNo){const P=(PILIH||pilihDefault(cur)).filter
   dlg(`<h3>⚡ Memproses…</h3><div class="log">${L.map(([id,t])=>`<div class="logi" id="pr_${id}">⏳ ${esc(t)}</div>`).join('')}</div><p id="prEnd" style="text-align:right;margin-top:12px"></p>`,true);
   const set=(id,ok,t)=>{const e=$('#pr_'+id);if(e)e.innerHTML=(ok?'✅ ':'❌ ')+t};let gagal=false;
   try{await flush();set('simpan',1,'Berkas tersimpan')}catch(e){set('simpan',0,esc(e.message));gagal=true}
-  for(const [k,f] of tanpa){if(gagal)break;try{const inf=infoNomor(k,cur);if(tglNo)inf.tanggalNomor=tglNo;const r=await api('apiAmbilNomor',cur.id,f,inf);cur[f]=r.nomor;cur._versi=r.versi;if(r.tanggalSurat)cur.tanggalSurat=r.tanggalSurat;set('n_'+k,1,esc(DOCS[k].nama(cur)+': '+r.nomor))}
+  for(const [k,f] of tanpa){if(gagal)break;try{const inf=infoNomor(k,cur);if(tglNo)inf.tanggalNomor=tglNo;const r=await ambilNomorSps(cur.id,f,inf);cur[f]=r.nomor;cur._versi=r.versi;if(r.tanggalSurat)cur.tanggalSurat=r.tanggalSurat;set('n_'+k,1,esc(DOCS[k].nama(cur)+': '+r.nomor))}
     catch(e){const sdh=nomorSudahAda(e);if(sdh){cur[f]=sdh;set('n_'+k,1,esc(DOCS[k].nama(cur)+': '+sdh+' (sudah ada, tidak diambil lagi)'))}else{set('n_'+k,0,esc(DOCS[k].nama(cur)+' — '+(SPS_DIBLOK(e)?'SPS memblokir server aplikasi (HTTP 307). ':'')+(e.message||e))+(SPS_DIBLOK(e)?` <button class="link" onclick="dlgNomorManual('${k}')">✍️ Isi nomor manual</button>`:''));gagal=true}}}
   /* Google Doc dibuat bersamaan (paralel) — total waktu ≈ satu dokumen, bukan dijumlah */
   if(!gagal)await Promise.all(P.map(async g=>{const nm=GRUP[g].nama(cur);
@@ -1208,7 +1222,7 @@ function dlgNomorManual(k,lanjut){const f=NOMOR[k],nm=DOCS[k]?DOCS[k].nama(cur):
   dlg(`<h3>🔢 Ambil nomor SPS secara manual</h3>
   <p class="hint">SPS (sps.batamen.com) sedang <b>memblokir server aplikasi</b>: perlindungan bot di CDN Hostinger membalas "307 Temporary Redirect". Ini bukan kesalahan isian berkas.</p>
   <ol style="font-size:13.5px;line-height:1.6;padding-left:18px;margin:8px 0">
-    <li>Buka <a href="https://sps.batamen.com/" target="_blank" rel="noopener"><b>SPS ↗</b></a> (login seperti biasa), ambil nomor dengan perihal:<br><code style="font-size:12px">${esc(inf.perihal||'')}</code> <button class="link" onclick="navigator.clipboard&&navigator.clipboard.writeText(${esc(JSON.stringify(inf.perihal||''))});toast('Perihal disalin')">salin</button></li>
+    <li>Buka <a href="https://sps.batamen.com/" target="_blank" rel="noopener"><b>SPS ↗</b></a> (login dengan NIP Anda), ambil nomor dengan perihal:<br><code style="font-size:12px">${esc(inf.perihal||'')}</code> <button class="link" onclick="navigator.clipboard&&navigator.clipboard.writeText(${esc(JSON.stringify(inf.perihal||''))});toast('Perihal disalin')">salin</button></li>
     <li>Tempel nomor lengkapnya di bawah ini.</li></ol>
   <label>${esc(nm)}</label><input id="nmManual" placeholder="mis. W.2.AHU.AHU.1-AH.06.03-3787" value="${esc(cur[f]||'')}">
   <p class="hint" style="margin-top:8px">Supaya otomatis lagi: pengelola SPS perlu mengizinkan akses server Google di pengaturan keamanan CDN Hostinger (hPanel → CDN/Keamanan → perlindungan bot).</p>
@@ -1219,7 +1233,7 @@ function simpanNomorManual(k){const v=($('#nmManual').value||'').trim();if(!v)re
 async function ambilNomor(k,btn){const inf=infoNomor(k,cur);if(inf.kurang.length){alert('Lengkapi dulu: '+inf.kurang.join(', '));return}
   const tn=await tanyaTglNomor([k]);if(!tn)return;inf.tanggalNomor=tn;
   btn.disabled=true;btn.textContent='Menghubungi SPS…';clearTimeout(saveT);await flush();
-  try{const r=await api('apiAmbilNomor',cur.id,NOMOR[k],inf);cur[NOMOR[k]]=r.nomor;cur._versi=r.versi;if(r.tanggalSurat)cur.tanggalSurat=r.tanggalSurat;toast('Nomor: '+r.nomor);renderMain()}
+  try{const r=await ambilNomorSps(cur.id,NOMOR[k],inf);cur[NOMOR[k]]=r.nomor;cur._versi=r.versi;if(r.tanggalSurat)cur.tanggalSurat=r.tanggalSurat;toast('Nomor: '+r.nomor);renderMain()}
   catch(e){const sdh=nomorSudahAda(e);if(sdh){cur[NOMOR[k]]=sdh;toast('Sudah bernomor: '+sdh+' (tidak diambil lagi)');renderMain();return}btn.disabled=false;btn.textContent='🔢 Ambil nomor SPS';if(SPS_DIBLOK(e))return dlgNomorManual(k);alert('Gagal mengambil nomor: '+(e.message||e))}}
 
 /* konfirmasi + pilih tanggal nomor SPS (hari ini atau mundur; tidak bisa tanggal maju) */
@@ -2045,7 +2059,7 @@ async function unduhKepri(btn){const L=berkasMassal(),K=[$('#kpS').checked&&'sur
     for(let i=0;i<L.length;i++){const r=L[i],kt=bersihNama(kotaBerkas(r)),ket=[];btn.textContent=`Membuat ${i+1}/${L.length}…`;
       const al=alasanLewat(r),tj=tujuanSurat(r);if(al){ket.push('Tidak disurati — '+al);lw+=K.length}
       for(const k of al?[]:K){const nm=DOCS[k].nama(r),ku=kurang(k,r);if(lewat&&ku.length){ket.push(`${nm} dilewati (kurang: ${ku.join(', ')})`);lw++;continue}
-        if(sps&&!r[NOMOR[k]]&&!ku.length)try{const x=await api('apiAmbilNomor',r.id,NOMOR[k],infoNomor(k,r));r[NOMOR[k]]=x.nomor;r._versi=x.versi;if(x.tanggalSurat)r.tanggalSurat=x.tanggalSurat;DASAR.set(r,JSON.stringify(r))}catch(e){const sdh=nomorSudahAda(e);if(sdh)r[NOMOR[k]]=sdh;else ket.push(`Nomor SPS ${nm} gagal: ${e.message||e}`)}
+        if(sps&&!r[NOMOR[k]]&&!ku.length)try{const x=await ambilNomorSps(r.id,NOMOR[k],infoNomor(k,r));r[NOMOR[k]]=x.nomor;r._versi=x.versi;if(x.tanggalSurat)r.tanggalSurat=x.tanggalSurat;DASAR.set(r,JSON.stringify(r))}catch(e){const sdh=nomorSudahAda(e);if(sdh)r[NOMOR[k]]=sdh;else ket.push(`Nomor SPS ${nm} gagal: ${e.message||e}`)}
         if(hanyaBaru&&lamaNo.has(r.id+'|'+k)){ket.push(`${nm} sudah pernah bernomor (${r[NOMOR[k]]}) — tidak dimasukkan (mode surat baru)`);continue}
         try{const blob=await buatDocx([k],r),dasar=`${kt}/${bersihNama(r.nama||'tanpa nama')} - ${nm}`;let f=dasar,c=2;while(dipakai.has(f))f=`${dasar} (${c++})`;dipakai.add(f);zip.file(f+'.docx',blob);n++}
         catch(e){ket.push(`${nm} gagal dibuat: ${e.message||e}`)}}
@@ -2767,7 +2781,7 @@ function openSet(){if(!isSuper())return;const s=SET;const L={instansi:'Instansi'
   <button onclick="SET.pejabat.push({nama:'',nip:'',jabatan:''});openSet()">+ Pejabat</button></div>
   <div class="full"><label>Lafaz sumpah per agama ({JENIS}, {STATUS}, {PENGADILAN} diganti otomatis)</label>${Object.keys(s.lafaz).map(a=>`<label>${a}</label><textarea oninput="SET.lafaz['${a}']=this.value">${esc(s.lafaz[a])}</textarea>`).join('')}</div>
   <div class="full card" style="padding:12px"><h3>🔢 Koneksi SPS (sps.batamen.com)</h3>
-    <p class="hint">Status: ${SPS.terhubung?'<b style="color:var(--ok)">tersimpan</b>':'<b style="color:var(--warn)">belum diisi</b>'}${SPS.cookie?' · cookie':''}${SPS.akun?' · akun':''}. Nomor diambil dengan kode <b>AH.06.03</b> (pengampuan) / <b>AH.06.02</b> (perwalian), nama pegawai = admin yang login. Kredensial disimpan di server, tidak terlihat admin lain.</p>
+    <p class="hint">Status: ${SPS.terhubung?'<b style="color:var(--ok)">tersimpan</b>':'<b style="color:var(--warn)">belum diisi</b>'}${SPS.cookie?' · cookie':''}${SPS.akun?' · akun':''}. Nomor diambil dengan kode <b>AH.06.03</b> (pengampuan) / <b>AH.06.02</b> (perwalian) memakai <b>akun SPS masing-masing pegawai (NIP)</b> — atur kata sandi awal & NIP di 👤 Menu → 🔢 Akun SPS saya. Kredensial di bawah ini hanya cadangan (akun bersama lama). Kredensial disimpan di server, tidak terlihat admin lain.</p>
     <div class="grid"><div><label>Username SPS</label><input id="spsU" autocomplete="off"></div><div><label>Password SPS</label><input id="spsP" type="password" autocomplete="new-password"></div>
     <div class="full"><label>atau Cookie SPS (sama seperti SPS_COOKIE di skrip SAPA WALI)</label><input id="spsC" type="password" autocomplete="off" placeholder="XSRF-TOKEN=…; sps_session=…"></div>
     <div><button onclick="simpanSps()">Simpan kredensial</button></div><div><button onclick="tesSps(this)">🔌 Tes koneksi</button></div></div>
