@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   </div>
   <div class="subs" id="subs"></div>
   <div class="row" style="justify-content:center"><button class="btn" id="hGift" style="background:var(--sun);color:#3b2a00;box-shadow:0 4px 0 #d9a017">🎁 <span id="hGiftT">Hadiah</span></button><button class="btn" id="hHist" style="background:#fff;color:#1b2440;box-shadow:0 4px 0 rgba(0,0,0,.18)">📜 Riwayat</button></div>
-  <div class="tip tipl">🎁 10 jawaban benar = hadiah kejutan · 🔊 dibacakan · 🎤 jawab pakai suara · 🎵 dengar bunyinya · ⚡ Tantangan Kilat: 15 detik tiap soal, kumpulkan 12 jawaban benar!</div>
+  <div class="tip tipl">🎁 10 benar = hadiah · 🌟 8 benar beruntun = wish dari Abu · 🔊 dibacakan · 🎤 jawab pakai suara · 🎵 dengar bunyinya · ⚡ Tantangan Kilat: 15 detik tiap soal, kumpulkan 12 jawaban benar!</div>
 </section>
 
 <style>
@@ -188,9 +188,14 @@ table.data{border-collapse:collapse;margin:auto}table.data td,table.data th{bord
   <div class="gbox">🎁</div><div class="gamt" id="gAmt"></div><div class="gmsg" id="gMsg"></div><div class="gnote" id="gNote"></div>
   <button class="btn main" id="gOk" style="--c:var(--ok);width:100%">Asyik! Lanjut 🎉</button>
 </div></div>
+<div class="ov" id="wishOv"><div class="gift" role="dialog" aria-label="Wish come true">
+  <div class="gbox">🌟</div><div class="gmsg" id="wTitle"></div><div class="gnote" id="wNote"></div>
+  <div id="wBox" style="display:grid;gap:8px;width:100%"></div>
+</div></div>
+<style>.wc{display:flex;gap:10px;align-items:center;text-align:left;width:100%;min-height:56px;padding:10px 14px;border-radius:18px;background:var(--soft);box-shadow:0 4px 0 var(--line);font-weight:700;font-size:17px}.wc span{font-size:28px}</style>
 <div class="ov" id="walOv"><div class="panel" role="dialog" aria-label="Hadiah Reyhan">
   <h3>🎁 Hadiah Reyhan</h3><div id="walSum" style="font-weight:700"></div>
-  <div class="gnote">Setiap 10 jawaban benar di latihan, atau menang Tantangan Kilat, Reyhan dapat hadiah kejutan: Rp1.000 dari Abu atau Rp2.000 dari Umi. Paling banyak Rp10.000 sekali pengerjaan. Ketuk "Sudah dikasih" kalau uangnya sudah diterima.</div>
+  <div class="gnote">Setiap 10 jawaban benar di latihan, atau menang Tantangan Kilat, Reyhan dapat hadiah kejutan: Rp1.000 dari Abu atau Rp2.000 dari Umi (paling banyak Rp10.000 sekali pengerjaan). Setiap 8 jawaban benar berturut-turut, Reyhan dapat 1 wish come true dari Abu (paling banyak 2 sekali pengerjaan). Ketuk "Sudah dikasih" kalau hadiahnya sudah diterima.</div>
   <div id="walBox" style="display:grid;gap:6px"></div>
   <button class="btn" id="walClose">Tutup</button>
 </div></div>
@@ -287,10 +292,36 @@ const CHEER_OK = [
   'Cihuy! Jawabannya pas banget, kayak kaus kaki sepasang 🧦',
   'Gokil! Reyhan secepat kilat ⚡',
   'Benar! Moci sampai joget-joget nih 💃',
-  'Pinter! Reyhan dapat pelukan ekstra hari ini 🤗',
   'Mantap jiwa! Otak Reyhan lagi encer kayak es teh manis 🧋',
-  'Benar lagi! Reyhan bikin pensil di kotak ikut bangga ✏️',
-  'Juara! Kalau ada piala kejujuran dan kepintaran, dua-duanya buat Reyhan 🥇'
+  'Benar lagi! Pensil di kotak ikut bangga sama Reyhan ✏️',
+  'Wow! Kalau pintar itu makanan, Reyhan sudah kenyang banget 🍱',
+  'Benar! Ayam tetangga sampai berkokok: kukuruyuk, Reyhan hebat! 🐓',
+  'Sip! Otak Reyhan kayaknya habis di-upgrade ke versi super 🤖',
+  'Benar dong! Semut-semut di dinding ikut bersorak 🐜🎉',
+  'Yes! Reyhan lebih cepat dari ojek online 🛵💨',
+  'Jempol sepuluh buat Reyhan! Jempolnya kurang, pinjam punya Moci 👍👍',
+  'Benar! Bulan dan bintang lagi senyum-senyum lihat Reyhan 🌙⭐',
+  'Hebat! Profesor aja bisa minder lihat Reyhan 🧑‍🔬',
+  'Ciee benar lagi! Reyhan lagi on fire, tapi apinya aman ya 🔥😄',
+  'Benar! Rasanya kayak nemu uang di saku celana 😆',
+  'Juara! Kalau ada lomba pintar, Reyhan dapat piala paling besar 🏆',
+  'Benar! Gajah di kebun binatang ikut goyang belalai 🐘',
+  'Mantap! Reyhan bikin kalkulator merasa tersaingi 🧮',
+  'Tepat! Jawaban Reyhan wangi kayak baju baru dicuci 👕✨',
+  'Benar! Pisang goreng pun ikut bangga, kriuk kriuk 🍌',
+  'Luar biasa! Moci sampai salto tiga kali 🤸',
+  'Asyik! Reyhan kayak superhero, tapi superhero matematika 🦸',
+  'Benar! Kelinci sampai loncat kegirangan 🐰',
+  'Top markotop! Reyhan memang jempolan 👍',
+  'Benar! Robot-robot pun kalah pintar 🤖',
+  'Wih, benar! Rambut Reyhan pasti ikut pintar juga 💇',
+  'Benar! Moci kasih tos. Toss! ✋',
+  'Mantap! Kalau jawaban benar itu permen, Reyhan sudah punya satu toples 🍬',
+  'Benar! Bebek di kolam sampai kwek kwek tepuk sayap 🦆',
+  'Pinter pol! Papan tulis sampai senyum lebar 😁',
+  'Benar! Awan di langit membentuk tulisan HEBAT ☁️',
+  'Bravo, Reyhan! Penonton bersorak heboh 📣',
+  'Benar! Nasi goreng pun jadi lebih enak karena Reyhan pintar 🍛'
 ];
 const CHEER_NO = [
   'Ups, hampir! Gak apa-apa, Reyhan. Salah itu tandanya lagi belajar 🐣',
@@ -300,9 +331,24 @@ const CHEER_NO = [
   'Hampir! Tarik napas, senyum dulu 😁 lalu lanjut lagi',
   'Gak papa salah, superhero juga pernah jatuh lalu bangun lagi 🦸',
   'Moci juga dulu sering salah, sekarang jadi pintar. Reyhan juga bisa! 🐾',
-  'Belum tepat, tapi semangat Reyhan tetap nomor satu! 🌈'
+  'Belum tepat, tapi semangat Reyhan tetap nomor satu! 🌈',
+  'Oops! Otaknya lagi pemanasan dulu ya? Ayo gas lagi! 🏎️',
+  'Hampir kena! Tinggal sedikit lagi, kayak lempar bola ke keranjang 🏀',
+  'Salah dikit gak masalah. Pohon besar juga dulu bijinya kecil 🌱',
+  'Aduh, jawabannya lagi jalan-jalan ke tempat lain 🚶 Yuk panggil pulang!',
+  'Belum tepat. Moci tetap sayang Reyhan kok 🐱💛',
+  'Hehe, meleset sedikit. Pemain bola juga kadang meleset 😄⚽',
+  'Gak apa-apa! Coba baca penjelasannya pelan-pelan ya 📖',
+  'Hampir! Reyhan pasti bisa di soal berikutnya 💪'
 ];
-const STREAK = { 3: 'Tiga kali benar berturut-turut! Reyhan lagi combo 🔥🔥🔥', 5: 'Combo lima! Reyhan tak terkalahkan 🚀', 10: 'SEPULUH benar beruntun! Reyhan raja soal 👑' };
+const STREAK = {
+  3: 'Tiga kali benar berturut-turut! Reyhan lagi combo 🔥🔥🔥',
+  5: 'Combo lima! Reyhan tak terkalahkan 🚀',
+  7: 'Tujuh benar beruntun! Kayak tujuh warna pelangi 🌈',
+  10: 'SEPULUH benar beruntun! Reyhan raja soal 👑',
+  15: 'Lima belas beruntun! Moci sampai pingsan saking kagetnya 😵🐱',
+  20: 'DUA PULUH beruntun! Reyhan legenda kelas satu 🏆🏆'
+};
 const GREET = ['Siap belajar sambil main? Moci temani ya!', 'Hari ini kita jadi pahlawan matematika dan musik! 🦸', 'Halo jagoan! Sudah minum air putih belum? 💧 Yuk mulai!', 'Moci sudah siap. Reyhan siap juga? 🐾'];
 
 /* ---------- maskot Moci (kucing bulat) ---------- */
@@ -572,29 +618,57 @@ $('#hClose').onclick = () => $('#histOv').classList.remove('on');
 
 /* ---------- hadiah: tiap 10 benar, maksimal Rp10.000 sekali pengerjaan ---------- */
 const GIFT_EVERY = 10, GIFT_MAX = 10000, GIVERS = [{ who: 'Abu', amt: 1000 }, { who: 'Umi', amt: 2000 }];
-let SESS = { ok: 0, earned: 0 };
+const WISH_EVERY = 8, WISH_MAX = 2;
+const WISHES = [['🎮', 'Main game bareng Abu 15 menit'], ['📖', 'Abu bacakan cerita sebelum tidur'], ['🐴', 'Naik kuda-kudaan di punggung Abu'], ['🍦', 'Es krim satu dari Abu'], ['🚲', 'Main sepeda sore bareng Abu'], ['🧱', 'Main lego bareng Abu'], ['✈️', 'Bikin pesawat kertas bareng Abu'], ['⚽', 'Main bola bareng Abu'], ['🍳', 'Reyhan pilih menu makan malam'], ['🙈', 'Main petak umpet bareng Abu'], ['🤗', 'Dipeluk dan digendong Abu'], ['🎵', 'Reyhan pilih lagu di mobil'], ['📺', 'Tambah nonton kartun 1 episode'], ['🛍️', 'Jajan satu di warung bareng Abu'], ['🧩', 'Main tebak-tebakan bareng Abu'], ['💆', 'Dipijat punggungnya sama Abu']];
+let SESS = { ok: 0, earned: 0, run: 0, wish: 0 };
+const QUEUEFX = []; let fxBusy = false;
+function popup(fn) { QUEUEFX.push(fn); if (!fxBusy) nextPopup(); }
+function nextPopup() { const f = QUEUEFX.shift(); if (!f) { fxBusy = false; return; } fxBusy = true; setTimeout(f, 1300); }
+function closePopup(id) { $(id).classList.remove('on'); play('klik'); setTimeout(nextPopup, 250); }
+function nowT() { const d = new Date(); return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); }
+function streakUp(ok, src) {
+  SESS.run = ok ? SESS.run + 1 : 0;
+  if (ok && SESS.run >= WISH_EVERY) { SESS.run = 0; if (SESS.wish < WISH_MAX) { SESS.wish++; giveWish(src); } }
+}
+function giveWish(src) {
+  const opts = shuffle(WISHES).slice(0, 3);
+  popup(() => {
+    $('#wTitle').textContent = 'Wish come true dari Abu! 🌟';
+    $('#wNote').textContent = `Reyhan benar ${WISH_EVERY} kali berturut-turut! Pilih SATU permintaan, nanti Abu yang mewujudkan:`;
+    $('#wBox').innerHTML = opts.map(([e, w]) => `<button class="wc" data-w="${esc(w)}" data-e="${e}"><span>${e}</span>${esc(w)}</button>`).join('');
+    $('#wishOv').dataset.src = src; $('#wishOv').classList.add('on'); play('menang'); confetti(50);
+    speak(`Wish come true dari Abu! Reyhan benar ${WISH_EVERY} kali berturut-turut. Pilih satu permintaan ya.`);
+  });
+}
+$('#wBox').onclick = e => {
+  const b = e.target.closest('[data-w]'); if (!b) return;
+  ST.gifts.unshift({ t: nowT(), who: 'Abu', amt: 0, wish: b.dataset.w, emo: b.dataset.e, src: $('#wishOv').dataset.src || 'Latihan', claimed: false }); ST.gifts = ST.gifts.slice(0, 200); save();
+  $('#wBox').innerHTML = `<div class="gmsg">${b.dataset.e} ${esc(b.dataset.w)}</div><div class="gnote">Siap! Bilang ke Abu ya, Reyhan. Permintaanmu tercatat di menu 🎁 Hadiah.</div><button class="btn main" id="wOk" style="--c:var(--ok);width:100%">Asyik! Lanjut 🎉</button>`;
+  speak('Siap! Bilang ke Abu ya. ' + b.dataset.w); play('benar');
+  $('#wOk').onclick = () => closePopup('#wishOv');
+};
+
 const rp = n => 'Rp' + n.toLocaleString('id-ID');
-function newSession() { SESS = { ok: 0, earned: 0 }; }
+function newSession() { SESS = { ok: 0, earned: 0, run: 0, wish: 0 }; }
 function giftChip() { const c = $('#qGift'); if (c) c.textContent = SESS.earned >= GIFT_MAX ? '🎁 penuh' : `🎁 ${SESS.ok % GIFT_EVERY}/${GIFT_EVERY}`; }
 function giveGift(src) {
   const ok = GIVERS.filter(g => SESS.earned + g.amt <= GIFT_MAX);
   if (!ok.length) { toast('Hadiah pengerjaan ini sudah maksimal ' + rp(GIFT_MAX) + ' 🎉 Hebat, Reyhan!'); return; }
   const g = pick(ok); SESS.earned += g.amt;
-  const d = new Date(), t = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  ST.gifts.unshift({ t, who: g.who, amt: g.amt, src, claimed: false }); ST.gifts = ST.gifts.slice(0, 200); save();
+  ST.gifts.unshift({ t: nowT(), who: g.who, amt: g.amt, src, claimed: false }); ST.gifts = ST.gifts.slice(0, 200); save();
   const msg = `Hore! Reyhan, kamu bisa minta uang ${rp(g.amt)} dari ${g.who}!`;
-  setTimeout(() => {
+  popup(() => {
     $('#gAmt').textContent = rp(g.amt); $('#gMsg').textContent = msg + ' 🎉';
     $('#gNote').textContent = `Hadiah pengerjaan ini: ${rp(SESS.earned)} dari maksimal ${rp(GIFT_MAX)}`;
     $('#giftOv').classList.add('on'); play('menang'); confetti(50); speak(msg);
-  }, 1300);
+  });
 }
-$('#gOk').onclick = () => { $('#giftOv').classList.remove('on'); play('klik'); };
+$('#gOk').onclick = () => closePopup('#giftOv');
 function wallet() {
-  const open = ST.gifts.filter(g => !g.claimed).reduce((a, g) => a + g.amt, 0);
-  $('#walSum').textContent = open ? `Belum diambil: ${rp(open)}` : 'Semua hadiah sudah diterima 👍';
-  $('#walBox').innerHTML = ST.gifts.length ? ST.gifts.map((g, i) => `<div class="gi ${g.claimed ? 'done' : ''}"><span style="font-size:24px">${g.who === 'Umi' ? '👩' : '👨'}</span><div><b>${rp(g.amt)} dari ${esc(g.who)}</b><br><small>${esc(g.src)} · ${esc(g.t)}</small></div>${g.claimed ? '<small>✓ sudah</small>' : `<button class="btn" data-claim="${i}">Sudah dikasih</button>`}</div>`).join('') : '<p>Belum ada hadiah. Kumpulkan 10 jawaban benar dulu ya! 💪</p>';
-  const ht = $('#hGiftT'); if (ht) ht.textContent = open ? 'Hadiah ' + rp(open) : 'Hadiah';
+  const open = ST.gifts.filter(g => !g.claimed).reduce((a, g) => a + (g.amt || 0), 0), wopen = ST.gifts.filter(g => !g.claimed && g.wish).length;
+  $('#walSum').textContent = (open || wopen) ? `Belum diambil: ${rp(open)}${wopen ? ' · ' + wopen + ' wish' : ''}` : 'Semua hadiah sudah diterima 👍';
+  $('#walBox').innerHTML = ST.gifts.length ? ST.gifts.map((g, i) => `<div class="gi ${g.claimed ? 'done' : ''}"><span style="font-size:24px">${g.wish ? (g.emo || '🌟') : g.who === 'Umi' ? '👩' : '👨'}</span><div><b>${g.wish ? 'Wish: ' + esc(g.wish) : rp(g.amt) + ' dari ' + esc(g.who)}</b><br><small>${esc(g.src)} · ${esc(g.t)}</small></div>${g.claimed ? '<small>✓ sudah</small>' : `<button class="btn" data-claim="${i}">Sudah dikasih</button>`}</div>`).join('') : '<p>Belum ada hadiah. Kumpulkan 10 jawaban benar dulu ya! 💪</p>';
+  const ht = $('#hGiftT'); if (ht) ht.textContent = open ? 'Hadiah ' + rp(open) + (wopen ? ' + 🌟' : '') : wopen ? 'Hadiah 🌟' + wopen : 'Hadiah';
 }
 $('#hGift').onclick = () => { play('klik'); wallet(); $('#walOv').classList.add('on'); };
 $('#walClose').onclick = () => $('#walOv').classList.remove('on');
@@ -660,6 +734,7 @@ function record(i, data) {
     data.cheer = data.ok ? (STREAK[STREAKN] || pick(CHEER_OK)) : pick(CHEER_NO);
     play(data.ok ? 'benar' : 'salah'); if (data.ok) confetti(STREAK[STREAKN] ? 40 : 14);
     if (data.ok) { SESS.ok++; if (SESS.ok % GIFT_EVERY === 0) giveGift('Latihan ' + SUB.name); }
+    streakUp(data.ok, 'Latihan ' + SUB.name);
     setTimeout(() => speak((data.ok ? 'Benar! ' : 'Belum tepat. ') + data.cheer.replace(/[^\p{L}\p{N}\s,.!?-]/gu, '')), 450);
   }
   A()[i] = data; save(); render();
@@ -818,6 +893,7 @@ function kAnswer(k) {
   const c = K.cur, ok = k === c.key, card = $('#kCard');
   card.querySelectorAll('.op').forEach((b, j) => { b.disabled = true; b.classList.add(j === c.key ? 'ok' : j === k ? 'no' : 'dim'); });
   if (ok) { K.ok++; play('benar'); confetti(10); } else { K.hearts--; play('salah'); K.wrong.push(c); }
+  streakUp(ok, 'Tantangan Kilat ' + K.sub.name);
   $('#kHearts').textContent = '❤️'.repeat(K.hearts) + '🤍'.repeat(3 - K.hearts); $('#kGoal').textContent = `⚡ Benar ${K.ok}/${GOAL}`;
   $('#kBar').querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', j < K.ok));
   const fb = document.createElement('div'); fb.className = 'fb ' + (ok ? '' : 'no');
