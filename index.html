@@ -202,7 +202,7 @@ table.data{border-collapse:collapse;margin:auto}table.data td,table.data th{bord
 <style>.wc{display:flex;gap:10px;align-items:center;text-align:left;width:100%;min-height:56px;padding:10px 14px;border-radius:18px;background:var(--soft);box-shadow:0 4px 0 var(--line);font-weight:700;font-size:17px}.wc span{font-size:28px}</style>
 <div class="ov" id="walOv"><div class="panel" role="dialog" aria-label="Hadiah Reyhan">
   <h3>🎁 Hadiah Reyhan</h3><div id="walSum" style="font-weight:700"></div>
-  <div class="gnote">Setiap 10 jawaban benar di latihan, atau menang Tantangan Kilat, Reyhan dapat hadiah kejutan: Rp1.000 dari Abu atau Rp2.000 dari Umi (paling banyak Rp10.000 dalam satu hari untuk semua menu). Setiap 8 jawaban benar berturut-turut, Reyhan dapat 1 wish come true dari Abu (paling banyak 2 sekali pengerjaan). Ketuk "Sudah dikasih" kalau hadiahnya sudah diterima.</div>
+  <div class="gnote">Setiap 10 jawaban benar di latihan, atau menang Tantangan Kilat, Reyhan dapat hadiah kejutan: Rp1.000 atau Rp2.000 dari Abu, atau Rp2.000 dari Umi (paling banyak Rp10.000 dalam satu hari untuk semua menu). Setiap 8 jawaban benar berturut-turut, Reyhan dapat 1 wish come true dari Abu (paling banyak 2 sekali pengerjaan). Ketuk "Sudah dikasih" kalau hadiahnya sudah diterima.</div>
   <div id="walBox" style="display:grid;gap:6px"></div>
   <button class="btn" id="walClose">Tutup</button>
 </div></div>
@@ -624,7 +624,7 @@ $('#hHist').onclick = () => { play('klik');
 $('#hClose').onclick = () => $('#histOv').classList.remove('on');
 
 /* ---------- hadiah: tiap 10 benar, maksimal Rp10.000 sekali pengerjaan ---------- */
-const GIFT_EVERY = 10, GIFT_MAX = 10000, GIVERS = [{ who: 'Abu', amt: 1000 }, { who: 'Umi', amt: 2000 }];
+const GIFT_EVERY = 10, GIFT_MAX = 10000, GIVERS = [{ who: 'Abu', amt: 1000 }, { who: 'Abu', amt: 2000 }, { who: 'Umi', amt: 2000 }];
 const WISH_EVERY = 8, WISH_MAX = 2;
 const WISHES = [['🎮', 'Main game bareng Abu 15 menit'], ['📖', 'Abu bacakan cerita sebelum tidur'], ['🐴', 'Naik kuda-kudaan di punggung Abu'], ['🍦', 'Es krim satu dari Abu'], ['🚲', 'Main sepeda sore bareng Abu'], ['🧱', 'Main lego bareng Abu'], ['✈️', 'Bikin pesawat kertas bareng Abu'], ['⚽', 'Main bola bareng Abu'], ['🍳', 'Reyhan pilih menu makan malam'], ['🙈', 'Main petak umpet bareng Abu'], ['🤗', 'Dipeluk dan digendong Abu'], ['🎵', 'Reyhan pilih lagu di mobil'], ['📺', 'Tambah nonton kartun 1 episode'], ['🛍️', 'Jajan satu di warung bareng Abu'], ['🧩', 'Main tebak-tebakan bareng Abu'], ['💆', 'Dipijat punggungnya sama Abu']];
 let SESS = { ok: 0, earned: 0, run: 0, wish: 0 };
