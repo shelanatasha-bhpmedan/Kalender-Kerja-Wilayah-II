@@ -267,6 +267,39 @@ table.data{border-collapse:collapse;margin:auto}table.data td,table.data th{bord
   <div class="card" id="kCard"></div>
 </section>
 
+<style>
+#draw{position:fixed;inset:0;z-index:7;display:none;flex-direction:column;gap:6px;background:var(--bg);padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
+#draw.on{display:flex}
+#mixOv{z-index:8}
+.dtop{display:flex;gap:8px;align-items:center;color:#fff}
+.dtask{flex:1;font-size:14px;line-height:1.3;background:rgba(255,255,255,.16);border-radius:14px;padding:6px 10px;max-height:4.2em;overflow:hidden}
+.dwrap{flex:1;position:relative;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.15);touch-action:none}
+.dwrap canvas,.dwrap img.ol{position:absolute;inset:0;width:100%;height:100%}
+.dwrap img.ol{object-fit:contain;padding:6%;pointer-events:none}
+.dbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.dbar::-webkit-scrollbar{display:none}
+.dbar button{flex:none;min-width:46px;height:46px;border-radius:14px;background:#fff;color:#1b2440;font-size:20px;box-shadow:0 3px 0 rgba(0,0,0,.18);padding:0 8px}
+.dbar button small{font-size:11px;display:block;line-height:1;font-weight:700}
+.dbar button.on{outline:3px solid var(--sun);outline-offset:1px}
+.dbar .sw{width:40px;min-width:40px;border-radius:50%;border:3px solid #fff}
+.dbar .ok{background:var(--ok);color:#fff;font-weight:800;font-size:16px}
+#mixOv .gift{gap:12px}.mixrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.mixrow button{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}.mixrow button.on{box-shadow:0 0 0 4px var(--sun)}
+.mixres{display:flex;gap:10px;align-items:center;justify-content:center;font:800 22px "Baloo 2",sans-serif}.mixres i{display:inline-block;width:54px;height:54px;border-radius:50%;border:3px solid var(--line)}
+.thumb{display:block;max-width:100%;max-height:calc(var(--k)*24vh);margin:8px auto 0;border-radius:14px;border:3px solid var(--line);background:#fff}
+</style>
+<section id="draw" aria-label="Kanvas menggambar">
+  <div class="dtop"><button class="ico" id="dClose" aria-label="Tutup kanvas">✖</button><div class="dtask" id="dTask"></div><button class="ico" id="dRead" aria-label="Bacakan tugas">🔊</button><button class="ico" id="dFin" aria-label="Selesai menggambar" style="background:var(--ok);width:auto;padding:0 12px;font-weight:800;font-size:16px">✅ Selesai</button></div>
+  <div class="dwrap" id="dWrap"><canvas id="cvB"></canvas><canvas id="cvS" style="opacity:.4"></canvas><canvas id="cvT"></canvas><img class="ol" id="dOl" alt=""></div>
+  <div class="dbar" id="dTools"></div>
+  <div class="dbar" id="dColors"></div>
+</section>
+<div class="ov" id="mixOv"><div class="gift" role="dialog" aria-label="Campur warna">
+  <div class="gmsg">🎨 Campur dua warna</div>
+  <div class="mixrow" id="mixA"></div><div style="font-size:22px">➕</div><div class="mixrow" id="mixB"></div>
+  <div class="mixres" id="mixRes"></div>
+  <div class="row" style="width:100%"><button class="btn" id="mixNo" style="flex:1">Batal</button><button class="btn main" id="mixOk" style="--c:var(--ok);flex:1">Pakai warna ini</button></div>
+</div></div>
+
 <div id="fx" aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden"></div>
 <div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2440;color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;display:none;z-index:10;max-width:90vw;text-align:center"></div>
 <style>.cf{position:absolute;top:-30px;font-size:26px;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}</style>
@@ -575,7 +608,7 @@ if (window.claude && window.claude.use) {
   Promise.all([window.claude.use('db'), window.claude.use('user')]).then(async ([db, user]) => {
     if (!db || !user) return;
     const id = await user.id(); if (!id) return;
-    const ref = db.collection('data/users/' + id).doc('progress');
+    const ref = db.collection('data/users/' + id).doc('progress'); DBC = db.collection('data/users/' + id);
     const timer = setTimeout(() => {}, 10000);
     try {
       const snap = await ref.get(); clearTimeout(timer);
@@ -683,6 +716,138 @@ $('#hGift').onclick = () => { play('klik'); wallet(); $('#walOv').classList.add(
 $('#walClose').onclick = () => $('#walOv').classList.remove('on');
 $('#walBox').onclick = e => { const b = e.target.closest('[data-claim]'); if (!b) return; ST.gifts[+b.dataset.claim].claimed = true; save(); play('benar'); wallet(); };
 
+/* ---------- kanvas praktik ---------- */
+const PAL = [['#e53935', 'merah'], ['#fdd835', 'kuning'], ['#1e88e5', 'biru'], ['#fb8c00', 'jingga'], ['#43a047', 'hijau'], ['#8e24aa', 'ungu'], ['#8d5524', 'cokelat'], ['#f48fb1', 'merah muda'], ['#81d4fa', 'biru muda'], ['#9e9e9e', 'abu-abu'], ['#212121', 'hitam'], ['#ffffff', 'putih']];
+const MIXT = { 'merah+kuning': ['#fb8c00', 'jingga'], 'biru+kuning': ['#43a047', 'hijau'], 'merah+biru': ['#8e24aa', 'ungu'], 'hitam+putih': ['#9e9e9e', 'abu-abu'], 'merah+putih': ['#f48fb1', 'merah muda'], 'biru+putih': ['#81d4fa', 'biru muda'], 'kuning+putih': ['#fff59d', 'kuning muda'], 'merah+hitam': ['#8b1a1a', 'merah tua'], 'biru+hitam': ['#0d3c6e', 'biru tua'], 'kuning+hitam': ['#827717', 'hijau zaitun'] };
+const TOOLS = [['krayon', '🖍️', 'Krayon'], ['kuas', '🖌️', 'Cat air'], ['jari', '👆', 'Cap jari'], ['daun', '🍃', 'Cap daun'], ['hapus', '🧽', 'Hapus']];
+const DW = { tool: 'krayon', color: '#e53935', size: 2, undo: [], drawing: false, last: null, key: '', dirty: false };
+const cvB = $('#cvB'), cvT = $('#cvT'), cvS = $('#cvS'), cxB = cvB.getContext('2d'), cxT = cvT.getContext('2d'), cxS = cvS.getContext('2d');
+const drawKey = i => 'draw_' + SUB.id + '_' + i;
+let DBC = null;
+function getDraw(i) { try { return localStorage.getItem('reyhan_' + drawKey(i)); } catch (e) { return null; } }
+function putDraw(i, url) {
+  try { localStorage.setItem('reyhan_' + drawKey(i), url); } catch (e) {}
+  if (DBC) DBC.doc(drawKey(i)).set({ img: url, ts: Date.now() }).catch(() => {});
+}
+function fetchDraw(i) {
+  if (!DBC || getDraw(i)) return;
+  DBC.doc(drawKey(i)).get().then(s => { const d = s.exists ? s.data() : null; if (d && d.img) { try { localStorage.setItem('reyhan_' + drawKey(i), d.img); } catch (e) {} rerender(); } }).catch(() => {});
+}
+function sizeCanvas() {
+  const r = $('#dWrap').getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+  if (cvB.width === W && cvB.height === H) return;
+  const keepB = cvB.width ? cvB.toDataURL() : null, keepT = cvT.width ? cvT.toDataURL() : null;
+  [cvB, cvT, cvS].forEach(c => { c.width = W; c.height = H; });
+  [[keepB, cxB], [keepT, cxT]].forEach(([u, cx]) => { if (!u) return; const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0, W, H); im.src = u; });
+}
+function outlineOf(it) {
+  const t = document.createElement('div'); t.innerHTML = it.q; const sv = t.querySelector('svg'); if (!sv) return '';
+  let x = new XMLSerializer().serializeToString(sv).replace(/currentColor/g, '#222').replace(/fill="(#fff|#ffffff|white|#f1e4c3)"/gi, 'fill="none"');
+  if (!/xmlns=/.test(x)) x = x.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x);
+}
+function openDraw(i) {
+  const it = SUB.items[i]; DW.i = i; DW.undo = []; DW.dirty = false;
+  $('#dTask').innerHTML = it.q.replace(/<div class="fig">[\s\S]*?<\/div>/g, '');
+  const ol = outlineOf(it); $('#dOl').src = ol || ''; $('#dOl').style.display = ol ? '' : 'none';
+  const txt = (it.say || '').toLowerCase();
+  DW.tool = /cap jari/.test(txt) ? 'jari' : /oleskan cat pada daun|cetak/.test(txt) ? 'daun' : 'krayon';
+  $('#draw').classList.add('on'); stopSpeak();
+  requestAnimationFrame(() => {
+    cvB.width = cvB.height = cvT.width = cvT.height = cvS.width = cvS.height = 0; sizeCanvas();
+    cxB.clearRect(0, 0, cvB.width, cvB.height); cxT.clearRect(0, 0, cvT.width, cvT.height);
+    const old = getDraw(i);
+    if (old) { const im = new Image(); im.onload = () => { cxB.drawImage(im, 0, 0, cvB.width, cvB.height); }; im.src = old; if (ol) $('#dOl').style.display = 'none'; }
+    tools();
+  });
+}
+function tools() {
+  $('#dTools').innerHTML = TOOLS.map(([k, e, t]) => `<button data-tool="${k}" class="${DW.tool === k ? 'on' : ''}">${e}<small>${t}</small></button>`).join('') +
+    [1, 2, 3].map(s => `<button data-size="${s}" class="${DW.size === s ? 'on' : ''}" aria-label="Ukuran ${s}"><span style="display:inline-block;width:${s * 6 + 2}px;height:${s * 6 + 2}px;border-radius:50%;background:#1b2440"></span></button>`).join('') +
+    '<button data-undo aria-label="Batalkan">↩️<small>Batal</small></button><button data-clear aria-label="Hapus semua">🗑️<small>Ulang</small></button>';
+  $('#dColors').innerHTML = PAL.map(([c, n]) => `<button class="sw ${DW.color === c ? 'on' : ''}" data-col="${c}" title="${n}" aria-label="${n}" style="background:${c}${c === '#ffffff' ? ';box-shadow:0 0 0 2px #ccc' : ''}"></button>`).join('') + '<button data-mix aria-label="Campur warna">🎨<small>Campur</small></button>';
+}
+function snap() { DW.undo.push([cxB.getImageData(0, 0, cvB.width, cvB.height), cxT.getImageData(0, 0, cvT.width, cvT.height)]); if (DW.undo.length > 15) DW.undo.shift(); }
+function pt(e) { const r = cvT.getBoundingClientRect(), k = cvT.width / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, k]; }
+function leaf(cx, x, y, s, col) {
+  cx.save(); cx.translate(x, y); cx.rotate(Math.random() * Math.PI * 2); cx.fillStyle = col; cx.globalAlpha = .85;
+  cx.beginPath(); cx.moveTo(0, -s); cx.quadraticCurveTo(s * .7, 0, 0, s); cx.quadraticCurveTo(-s * .7, 0, 0, -s); cx.fill();
+  cx.globalAlpha = .5; cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(1, s / 12); cx.beginPath(); cx.moveTo(0, -s * .85); cx.lineTo(0, s * .85);
+  for (let j = -2; j <= 2; j++) { cx.moveTo(0, j * s * .3); cx.lineTo(s * .3, j * s * .3 - s * .2); cx.moveTo(0, j * s * .3); cx.lineTo(-s * .3, j * s * .3 - s * .2); } cx.stroke(); cx.restore();
+}
+function dab(cx, x, y, s, col) { const g = cx.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, col); g.addColorStop(.8, col); g.addColorStop(1, col + '00'); cx.save(); cx.globalAlpha = .9; cx.fillStyle = g; cx.beginPath(); cx.ellipse(x, y, s, s * .85, Math.random(), 0, Math.PI * 2); cx.fill(); cx.restore(); }
+function seg(a, b, k) {
+  const w = [0, 4, 9, 18][DW.size] * k;
+  if (DW.tool === 'hapus') { [cxB, cxT].forEach(cx => { cx.save(); cx.globalCompositeOperation = 'destination-out'; cx.lineCap = 'round'; cx.lineWidth = w * 2.2; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); cx.restore(); }); return; }
+  if (DW.tool === 'kuas') { cxS.save(); cxS.strokeStyle = DW.color; cxS.lineCap = cxS.lineJoin = 'round'; cxS.lineWidth = w * 2.6; cxS.beginPath(); cxS.moveTo(a[0], a[1]); cxS.lineTo(b[0], b[1]); cxS.stroke(); cxS.restore(); return; }
+  if (DW.tool === 'krayon') {
+    cxT.save(); cxT.strokeStyle = DW.color; cxT.fillStyle = DW.color; cxT.lineCap = cxT.lineJoin = 'round'; cxT.globalAlpha = .85; cxT.lineWidth = w; cxT.beginPath(); cxT.moveTo(a[0], a[1]); cxT.lineTo(b[0], b[1]); cxT.stroke();
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3); cxT.globalAlpha = .35;
+    for (let j = 0; j < n; j++) { const t = j / n; cxT.fillRect(a[0] + (b[0] - a[0]) * t + (Math.random() - .5) * w * 1.2, a[1] + (b[1] - a[1]) * t + (Math.random() - .5) * w * 1.2, k * 1.5, k * 1.5); }
+    cxT.restore();
+  }
+}
+cvT.addEventListener('pointerdown', e => {
+  e.preventDefault(); cvT.setPointerCapture(e.pointerId); ac(); snap(); DW.drawing = true; DW.dirty = true;
+  const p = pt(e); DW.last = p;
+  if (DW.tool === 'jari') { dab(cxT, p[0], p[1], [0, 10, 16, 26][DW.size] * p[2], DW.color); play('klik'); }
+  else if (DW.tool === 'daun') { leaf(cxT, p[0], p[1], [0, 22, 34, 50][DW.size] * p[2], DW.color); play('klik'); }
+  else seg(p, [p[0] + .1, p[1] + .1], p[2]);
+});
+cvT.addEventListener('pointermove', e => {
+  if (!DW.drawing) return; const p = pt(e);
+  if (DW.tool === 'jari' || DW.tool === 'daun') { const step = (DW.tool === 'jari' ? 18 : 40) * DW.size * p[2]; if (Math.hypot(p[0] - DW.last[0], p[1] - DW.last[1]) > step) { DW.tool === 'jari' ? dab(cxT, p[0], p[1], [0, 10, 16, 26][DW.size] * p[2], DW.color) : leaf(cxT, p[0], p[1], [0, 22, 34, 50][DW.size] * p[2], DW.color); DW.last = p; } return; }
+  seg(DW.last, p, p[2]); DW.last = p;
+});
+function endStroke() { if (!DW.drawing) return; DW.drawing = false; if (DW.tool === 'kuas') { cxB.save(); cxB.globalAlpha = .4; cxB.drawImage(cvS, 0, 0); cxB.restore(); cxS.clearRect(0, 0, cvS.width, cvS.height); } }
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cvT.addEventListener(ev, endStroke));
+function exportDraw() {
+  const W = 760, H = Math.round(W * cvT.height / cvT.width), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(cvB, 0, 0, W, H); x.drawImage(cvT, 0, 0, W, H);
+  return new Promise(res => {
+    const ol = $('#dOl'); if (ol.style.display === 'none' || !ol.src) return res(c.toDataURL('image/jpeg', .72));
+    const im = new Image(); im.onload = () => { const pad = .06, bw = W * (1 - 2 * pad), bh = H * (1 - 2 * pad), sc = Math.min(bw / im.width, bh / im.height), dw = im.width * sc, dh = im.height * sc; x.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh); res(c.toDataURL('image/jpeg', .72)); };
+    im.onerror = () => res(c.toDataURL('image/jpeg', .72)); im.src = ol.src;
+  });
+}
+$('#dTools').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; ac(); play('klik');
+  if (b.dataset.tool) { DW.tool = b.dataset.tool; tools(); }
+  else if (b.dataset.size) { DW.size = +b.dataset.size; tools(); }
+  else if (b.hasAttribute('data-undo')) { const u = DW.undo.pop(); if (u) { cxB.putImageData(u[0], 0, 0); cxT.putImageData(u[1], 0, 0); } }
+  else if (b.hasAttribute('data-clear')) { snap(); cxB.clearRect(0, 0, cvB.width, cvB.height); cxT.clearRect(0, 0, cvT.width, cvT.height); const ol = outlineOf(SUB.items[DW.i]); if (ol) { $('#dOl').src = ol; $('#dOl').style.display = ''; } DW.dirty = true; }
+  else if (b.hasAttribute('data-fin')) { finDraw(); }
+};
+async function finDraw() { { const url = await exportDraw(); putDraw(DW.i, url); $('#draw').classList.remove('on'); play('benar'); confetti(20); toast('Gambar Reyhan tersimpan! 🎨 Sekarang minta dinilai ya.'); render(); }
+}
+$('#dFin').onclick = () => { ac(); play('klik'); finDraw(); };
+$('#dColors').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; ac(); play('klik');
+  if (b.dataset.col) { DW.color = b.dataset.col; if (DW.tool === 'hapus') DW.tool = 'krayon'; tools(); }
+  if (b.hasAttribute('data-mix')) mixOpen();
+};
+$('#dClose').onclick = async () => { if (DW.dirty) { const url = await exportDraw(); putDraw(DW.i, url); } $('#draw').classList.remove('on'); render(); };
+$('#dRead').onclick = () => { ac(); speak(SUB.items[DW.i].say); };
+addEventListener('resize', () => { if ($('#draw').classList.contains('on')) sizeCanvas(); });
+let MX = { a: null, b: null };
+const BASE = PAL.filter(([, n]) => ['merah', 'kuning', 'biru', 'hitam', 'putih'].includes(n));
+function mixOpen() { MX = { a: null, b: null }; mixDraw(); $('#mixOv').classList.add('on'); }
+function mixDraw() {
+  const row = (side) => BASE.map(([c, n]) => `<button data-${side}="${n}" class="${MX[side] === n ? 'on' : ''}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+  $('#mixA').innerHTML = row('a'); $('#mixB').innerHTML = row('b');
+  const r = mixRes();
+  $('#mixRes').innerHTML = r ? `<i style="background:${r[0]}"></i>${esc(r[1])}` : '<span style="font-size:16px;color:var(--mute)">Pilih dua warna</span>';
+}
+function mixRes() {
+  const { a, b } = MX; if (!a || !b) return null; if (a === b) return BASE.find(x => x[1] === a);
+  return MIXT[a + '+' + b] || MIXT[b + '+' + a] || null;
+}
+$('#mixA').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { MX.a = b.dataset.a; mixDraw(); play('klik'); } };
+$('#mixB').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { MX.b = b.dataset.b; mixDraw(); play('klik'); const r = mixRes(); if (r) speak(`${MX.a} dicampur ${MX.b} menjadi ${r[1]}`); } };
+$('#mixNo').onclick = () => $('#mixOv').classList.remove('on');
+$('#mixOk').onclick = () => { const r = mixRes(); if (!r) { toast('Pilih dua warna dulu ya 🎨'); return; } DW.color = r[0]; if (DW.tool === 'hapus') DW.tool = 'kuas'; $('#mixOv').classList.remove('on'); tools(); };
+
 const isBig = h => !/<(svg|div|table)/.test(h) && h.replace(/<[^>]+>/g, '').length < 46;
 
 /* ---------- latihan ---------- */
@@ -714,8 +879,10 @@ function render() {
       ${canMic() && !r ? '<button class="say" data-mic aria-label="Jawab pakai suara">🎤</button>' : ''}${!r && !num ? '<button class="cek" data-cek>Cek ✓</button>' : ''}</div><div class="heard"></div>`;
     if (num && !r) h += '<div class="pad">' + (sym ? ['<', '>', '='] : ['1','2','3','4','5','6','7','8','9','0']).map(k => `<button data-k="${k}">${esc(k)}</button>`).join('') + '<button data-k="del">⌫</button><button class="go" data-cek>✓</button></div>';
   } else if (it.t === 'praktik') {
+    const dimg = getDraw(i); if (!dimg) fetchDraw(i);
     h += `<div class="alatb">🧰 <b>Alat dan bahan:</b> ${it.alat}</div>`;
-    if (!r) h += `<div class="tipb">💡 ${it.exp}</div><div class="row" style="margin-top:auto;padding-top:8px"><button class="btn main" data-done style="--c:var(--ok)">✅ Sudah selesai, minta dinilai</button></div>`;
+    if (dimg) h += `<img class="thumb" src="${dimg}" alt="Gambar Reyhan">`;
+    if (!r) h += `${dimg ? '' : `<div class="tipb">💡 ${it.exp}</div>`}<div class="row" style="margin-top:auto;padding-top:8px"><button class="btn kil" data-canvas style="flex:1">${dimg ? '✏️ Lanjut menggambar' : '🖌️ Gambar di sini'}</button><button class="btn main" data-done style="--c:var(--ok);flex:1">✅ Minta dinilai</button></div>`;
   } else {
     h += `<div class="ans"><textarea id="inp" placeholder="Tulis atau ucapkan jawabanmu" ${r ? 'disabled' : ''}>${r ? esc(r.text || '') : ''}</textarea>${canMic() && !r ? '<button class="say" data-mic aria-label="Jawab pakai suara">🎤</button>' : ''}</div><div class="heard"></div>`;
     if (!r) h += '<div class="row" style="margin-top:8px"><button class="btn main" data-lihat style="--c:var(--ok)">Lihat contoh jawaban 👀</button></div>';
@@ -773,6 +940,7 @@ $('#card').addEventListener('click', e => {
   if (b.dataset.k) { play('klik'); if (b.dataset.k === 'del') inp.value = inp.value.slice(0, -1); else inp.value = /[<>=]/.test(b.dataset.k) ? b.dataset.k : (inp.value + b.dataset.k).slice(-3); return; }
   if (b.hasAttribute('data-cek')) { if (!inp.value.trim()) { toast('Isi dulu jawabannya ya, Reyhan ✏️'); return; } record(i, { text: inp.value, ok: !!checkIsi(it, inp.value) }); return; }
   if (b.hasAttribute('data-lihat')) { A()[i] = { text: inp.value }; save(); render(); return; }
+  if (b.hasAttribute('data-canvas')) { play('klik'); openDraw(i); return; }
   if (b.hasAttribute('data-done')) { A()[i] = { stars: null }; save(); play('klik'); render(); return; }
   if (b.dataset.star) { const st = +b.dataset.star; A()[i] = null; delete A()[i]; record(i, { stars: st, ok: st >= 2 }); return; }
   if (b.dataset.self != null) { const ok = b.dataset.self === '1'; A()[i].ok = ok; save(); play(ok ? 'benar' : 'salah'); if (ok) confetti(14); render(); }
