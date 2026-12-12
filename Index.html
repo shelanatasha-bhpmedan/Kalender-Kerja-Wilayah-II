@@ -767,9 +767,15 @@ body{display:flex;flex-direction:column;height:100dvh;max-width:100vw}
  * Di Apps Script memakai google.script.run; jika dibuka sebagai file lokal
  * (tanpa Apps Script) otomatis memakai mode DEMO berbasis localStorage. */
 const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+/* Pesan galat yang mudah dipahami saat koneksi putus (bukan "NetworkError: Connection failure due to HTTP 0"). */
+function pesanGalat(e) {
+  const m = String((e && e.message) || e || '');
+  if (navigator.onLine === false || /NetworkError|HTTP 0|Failed to fetch|Connection failure/i.test(m)) return 'Koneksi internet terputus. Periksa sinyal, lalu coba lagi.';
+  return m;
+}
 function call(fn, ...args) {
   if (IS_GAS) return new Promise((res, rej) =>
-    google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e.message || e)))[fn](...args));
+    google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(pesanGalat(e))))[fn](...args));
   return new Promise((res, rej) => setTimeout(() => { try { res(Demo[fn](...args)); } catch (e) { rej(e); } }, 120));
 }
 
@@ -1929,6 +1935,8 @@ function toast(msg, action, fn) {
   if (action) { const b = document.createElement('button'); b.textContent = action; b.onclick = () => { fn(); t.remove(); }; t.appendChild(b); }
   document.getElementById('toasts').appendChild(t); setTimeout(() => t.remove(), action ? 7000 : 3500);
 }
+window.addEventListener('offline', () => toast('📡 Sedang offline. Perubahan belum bisa disimpan sampai koneksi kembali.'));
+window.addEventListener('online', () => toast('✅ Kembali online'));
 // Tampilan hanya mode terang (light) agar seragam dengan aplikasi BHP Medan lainnya.
 function toggleTheme() { document.documentElement.dataset.theme = 'light'; }
 
