@@ -795,11 +795,13 @@ function api(fn,...a){
   if(!GAS)return new Promise((ok,no)=>setTimeout(()=>{try{ok(DEMO[fn](TOKEN,...a))}catch(e){no(e)}},60));
   const panggil=()=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{if(/SESI_HABIS/.test(e.message||e)){sesiHabis();no(new Error('Sesi berakhir, silakan login lagi.'))}else no(e)})[fn](TOKEN,...a));
   /* fungsi baca/analisis aman diulang otomatis bila gangguan sesaat (jaringan, server sibuk); fungsi yang mengubah data (nomor SPS, simpan) tidak diulang */
-  if(!AMAN_ULANG.test(fn))return panggil();
-  return (async()=>{let err;for(let i=0;i<3;i++){try{return await panggil()}catch(e){err=e;const m=String(e&&e.message||e);if(/Sesi berakhir|SESI|tidak berhak|izin/i.test(m)||!/(Server|server|sibuk|timeout|tidak bisa|unavailable|network|jaringan|HTTP 5|HTTP 429|Claude HTTP|too many|terlalu banyak|Exception|Service|dialihkan|memuat)/.test(m)&&i>0)break;await new Promise(k=>setTimeout(k,700*(i+1)))}}throw err})()}
+  if(!AMAN_ULANG.test(fn))return panggil().catch(e=>{throw galatRamah(e)});
+  return (async()=>{let err;for(let i=0;i<3;i++){try{return await panggil()}catch(e){err=e;const m=String(e&&e.message||e);if(/Sesi berakhir|SESI|tidak berhak|izin/i.test(m)||!/(Server|server|sibuk|timeout|tidak bisa|unavailable|network|jaringan|HTTP 5|HTTP 429|Claude HTTP|too many|terlalu banyak|Exception|Service|dialihkan|memuat)/.test(m)&&i>0)break;await new Promise(k=>setTimeout(k,700*(i+1)))}}throw galatRamah(err)})()}
+/* pesan jelas saat koneksi putus (bukan "NetworkError: Connection failure due to HTTP 0") */
+function galatRamah(e){const m=String(e&&e.message||e||'');return (navigator.onLine===false||/NetworkError|HTTP 0|Failed to fetch|Connection failure/i.test(m))?new Error('Koneksi internet terputus. Periksa sinyal, lalu coba lagi.'):e}
 const AMAN_ULANG=/^(apiAnalisaTeks|apiBacaPenetapanAI|apiBacaSheet|apiBacaSumber|apiAmbilPdf|apiPakaiAI|apiCekSipp|apiSpsCekTanggal|apiInit|apiRiwayat|apiPengguna|apiAdaAI)$/;
 function apiLoginCall(u,p,ing){if(!GAS)return new Promise((ok,no)=>{try{ok(DEMO.apiLogin(u,p))}catch(e){no(e)}});
-  return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).apiLogin(u,p,!!ing))}
+  return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(galatRamah(e))).apiLogin(u,p,!!ing))}
 const isSuper=()=>ME&&ME.role==='superadmin';
 /* token: 'Tetap masuk' = localStorage (bertahan), selain itu sessionStorage (hilang saat tab ditutup) */
 function simpanTok(t,ing){ss('bhpTok',null);try{(ing?localStorage:sessionStorage).setItem('bhpTok',t)}catch(e){try{sessionStorage.setItem('bhpTok',t)}catch(e2){}}
@@ -1287,7 +1289,9 @@ const DEMO=(()=>{const K='bhpDemo.v2',st=(()=>{try{return JSON.parse(localStorag
       :{judul:'Contoh / '+n,header:['Nama_Pengampu','Tanggal_Lahir_Pengampu','Nama_Terampu','Tanggal_Lahir_Terampu','Kondisi_Medis_Terampu','Nomor_Penetapan'],rows:[['Budi','1970-01-02','Joko','1990-03-04','gangguan jiwa','9/Pdt.P/2025/PN Dum']]}},apiBacaSumber(t,u){const a=this.apiBacaSheet(t,'','PERWALIAN'),b=this.apiBacaSheet(t,'','PENGAMPUAN');return{judul:'Contoh',sheets:[{nama:'PERWALIAN',...a},{nama:'PENGAMPUAN',...b}],pdf:[],kecuali:[],folderKecuali:[]}},apiAmbilPdf(){throw new Error('Hanya tersedia setelah di-deploy.')},apiPakaiAI(){return{bulan:today().slice(0,7),n:0}},apiSimpanKunciAI(){throw new Error('Hanya tersedia setelah di-deploy.')},apiBacaPenetapanAI(){return null}}})();
 
 /* ---------------- render UI ---------------- */
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._h);e._h=setTimeout(()=>e.classList.remove('on'),ms||1800)}
+window.addEventListener('offline',()=>toast('📡 Sedang offline. Perubahan belum bisa disimpan sampai koneksi kembali.',6000));
+window.addEventListener('online',()=>toast('✅ Kembali online'));
 /* ---------------- provinsi (dari isian manual, atau ditebak dari pengadilan/alamat) ---------------- */
 const PROV=[['Aceh',/aceh|banda ?aceh|sabang|lhokseumawe|langsa|meulaboh|bireuen|takengon|sigli|pidie|calang|jantho|kutacane|blangkejeren|tapaktuan|singkil|subulussalam|idi\b|kuala simpang|simeulue|sinabang|nagan|meureudu|suka makmue|redelong|\.bna\b|\.jth\b|\.lsm\b|\.lgs\b|\.mbo\b|\.bir\b|\.tkn\b|\.sgi\b|\.ttn\b|\.skl\b|\.ktn\b/i],
  ['Kepulauan Riau',/kepulauan riau|kepri|batam|tanjung ?pinang|karimun|tanjung balai karimun|bintan|natuna|ranai|lingga|dabo|anambas|tarempa|\.btm\b|\.tpg\b|\.tbk\b|\.rni\b/i],
