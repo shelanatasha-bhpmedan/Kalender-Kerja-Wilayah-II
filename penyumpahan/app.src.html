@@ -91,7 +91,7 @@ body{padding-left:250px}
 .side .foot button{background:none;border:0;color:inherit;padding:0;font-size:14px}
 .top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;gap:14px;align-items:center}
 .top h2{margin:0;font-size:20px}.top small{color:var(--mut)}.top .grow{margin-right:auto}
-.top #q{width:220px;border-radius:99px;padding:9px 16px}
+.top #q{width:min(340px,32vw);border-radius:99px;padding:9px 16px}
 #who{display:flex;gap:10px;align-items:center}
 .uname{text-align:right;line-height:1.2}.uname b{display:block;font-size:13px;text-transform:uppercase}.uname small{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase}
 .menubtn{background:var(--navy)!important;color:#fff!important;border:0!important;border-radius:99px!important;padding:9px 16px!important}
@@ -253,8 +253,10 @@ details.opsi-box>summary small{font-weight:500;color:var(--mut)}details.opsi-box
 .v-s{display:none}
 .wrap.tblmode{grid-template-columns:1fr}.wrap.tblmode>aside{display:none}.wrap.tblmode>#main{background:transparent;border:0;box-shadow:none;padding:0}
 .tb-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 2px #1b234508}
-.tb-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tb-head h3{margin:0;font-size:19px;color:var(--ink)}.tb-head p{margin:3px 0 0;color:var(--mut);font-size:13px}
-.tb-filter h4{margin:0 0 12px;font-size:15px}.tb-fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tb-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tb-aksi{display:flex;gap:8px;flex-wrap:wrap}.tb-aksi button{padding:9px 14px;border-radius:10px;font-weight:600;font-size:13px}
+.tb-fbtn i{font-style:normal;background:var(--navy,#1b2345);color:#fff;border-radius:99px;padding:0 7px;font-size:11px;margin-left:2px}.tb-fbtn span{opacity:.6;font-size:11px}.tb-fbtn.aktif{border-color:var(--navy,#1b2345)}
+.tb-filter{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}.tb-filter[hidden]{display:none}.tb-srow .hint{flex:1;font-size:12px}.tb-head h3{margin:0;font-size:19px;color:var(--ink)}.tb-head p{margin:3px 0 0;color:var(--mut);font-size:13px}
+.tb-fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .tb-fgrid label{display:block;font-size:12px;font-weight:600;color:var(--ink);margin:0 0 5px}.tb-fgrid input,.tb-fgrid select{width:100%;font-size:13px;padding:9px 10px;border-radius:10px}
 .tb-srow{display:flex;gap:10px;align-items:flex-end;margin-top:12px;flex-wrap:wrap}.tb-srow>div{flex:1;min-width:220px}.tb-srow label{display:block;font-size:12px;font-weight:600;margin:0 0 5px}
 .tb-srow input{width:100%;font-size:13px;padding:9px 12px;border-radius:10px}.tb-srow button{padding:9px 16px;border-radius:10px;font-weight:600;font-size:13px}
@@ -265,9 +267,10 @@ details.opsi-box>summary small{font-weight:500;color:var(--mut)}details.opsi-box
 table.tb{width:100%;border-collapse:collapse;font-size:13px}table.tb th{text-align:left;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);font-weight:600;padding:11px 10px;border-bottom:1px solid var(--line);background:#fafbfd;cursor:pointer;white-space:nowrap;user-select:none}
 table.tb th small{opacity:.55;margin-left:3px}table.tb td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--ink)}table.tb tr{cursor:pointer}table.tb tbody tr:hover td{background:#f7f8fc}
 table.tb .kode b{display:block;font-size:13px}table.tb .kode small,table.tb .sub{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}table.tb .mut{color:var(--mut)}
-.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:#eef1f9;color:var(--navy,#1b2345)}.pill.pg{background:#fff6db;color:#8a6100}.pill.ok{background:#e7f6ee;color:#0f7a4f}.pill.no{background:#fdecec;color:#b42318}.pill.wr{background:#fff1e6;color:#b54708}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:#eef1f9;color:var(--navy,#1b2345)}.pill.pg{background:#fff6db;color:#8a6100}.pill.ok{background:#e7f6ee;color:#0f7a4f}.pill.no{background:#fdecec;color:#b42318}.pill.wr{background:#fff1e6;color:#b54708}.pill.sd{background:#eef1f9;color:#3b4a7a}
+.bj-alat{display:flex;gap:6px;margin:0 0 8px}.bj-alat input{flex:1;min-width:0;font-size:13px;padding:8px 10px;border-radius:10px}.bj-alat select{width:auto;font-size:12px;padding:8px;border-radius:10px}
 .tb-empty{text-align:center;color:var(--mut);padding:28px 10px}.tb-more{display:block;margin:12px auto 0;padding:8px 18px;border-radius:10px}
-@media(max-width:900px){.tb-card{padding:14px}.tb-fgrid{grid-template-columns:1fr 1fr}.tb-tabs button{font-size:11px;padding:9px 4px;flex-direction:column;gap:3px}
+@media(max-width:900px){.tb-card{padding:14px}.tb-head p{display:none}.tb-aksi{width:100%}.tb-aksi button{flex:1;padding:10px 8px}.tb-fgrid{grid-template-columns:1fr 1fr}.tb-tabs button{font-size:11px;padding:9px 4px;flex-direction:column;gap:3px}
   /* HP: tetap tabel mendatar seperti SPS — huruf & jarak dirapatkan, kolom Lokasi disembunyikan, geser ke samping bila perlu */
   .tb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -6px}table.tb{font-size:10.5px}
   table.tb th{font-size:8.5px;padding:7px 4px;letter-spacing:0;white-space:normal}table.tb th small{display:none}table.tb td{padding:8px 4px;overflow-wrap:break-word}
@@ -297,7 +300,7 @@ table.tb .kode b{display:block;font-size:13px}table.tb .kode small,table.tb .sub
   <a class="nav more-m" onclick="menuM()"><i>☰</i> <span>Lainnya</span></a>
   <div class="foot"><span>© 2026 BHP Medan</span></div>
 </nav>
-<div class="top"><div class="grow"><h2 id="pgTitle">Daftar Berkas</h2><small id="pgDate"></small></div><input id="q" placeholder="🔍 Cari nama…"><span id="who"></span></div>
+<div class="top"><div class="grow"><h2 id="pgTitle">Daftar Berkas</h2><small id="pgDate"></small></div><input id="q" type="search" placeholder="🔍 Cari nama, nomor penetapan, kelurahan…" aria-label="Cari berkas"><span id="who"></span></div>
 
 <div class="wrap">
   <aside class="card">
@@ -1357,7 +1360,7 @@ function renderList(){if(!cur&&!WZ.on&&$('#tbBody'))isiTabel();const q=($('#q').
   const nL=isSuper()&&!LIHAT_HAPUS?L.filter(perluLengkap).length:0;
   const atas=nL?`<div class="card" style="padding:8px 10px;margin-bottom:8px"><button onclick="lengkapiTampil()" title="Cari nama yang disamarkan di SIPP lalu isi kolom kosong dari PDF penetapan. Hanya memperbarui berkas yang tampil — tidak membuat berkas baru.">🧩 Lengkapi ${nL} berkas yang tampil</button> <small class="hint">SIPP + PDF penetapan · tanpa data ganda</small></div>`:LIHAT_HAPUS?`<div class="card" style="padding:10px;margin-bottom:8px;background:#fdecea;border-color:#f5c2bd"><b>🗑 Berkas Dihapus (${L.length})</b><br><small class="hint">Tidak ikut di Daftar Berkas, jadwal, maupun hitungan. Buka berkas lalu klik ♻️ Pulihkan, atau pulihkan sekaligus.</small>${L.length?`<br><button style="margin-top:6px" onclick="pulihkanSemua(this)">♻️ Pulihkan ${L.length} berkas yang tampil</button>`:''}</div>`:'';
   $('#list').innerHTML=atas+(h||(LIHAT_HAPUS?'<p class="hint">Tidak ada berkas terhapus.</p>':DB.length?'<p class="hint">Tidak ada berkas yang cocok dengan saringan.</p>':'<p class="hint">Belum ada berkas. Klik “📑 Berkas Baru” di menu kiri untuk memulai.</p>'))}
-function pick(id){PILIH=null;WZ.on=false;setNav(LIHAT_HAPUS?'hapus':'berkas',LIHAT_HAPUS?'Berkas Dihapus':'Daftar Berkas');clearTimeout(saveT);if(cur)flush();cur=DB.find(r=>r.id===id);if(tab==='riw'&&!cur)tab='umum';renderMain();renderList()}
+function pick(id){PILIH=null;WZ.on=false;setNav(LIHAT_HAPUS?'hapus':'berkas',LIHAT_HAPUS?'Berkas Dihapus':'Daftar Berkas');clearTimeout(saveT);if(cur)flush();cur=DB.find(r=>r.id===id);if(tab==='riw'&&!cur)tab='umum';if(cur&&!LIHAT_HAPUS)$('#pgTitle').textContent=cur.nama||'Berkas tanpa nama';renderMain();renderList()}
 function newRec(){if(cur){clearTimeout(saveT);flush()}cur=addRec(blank(),'Berkas baru (manual)');tab='umum';renderMain();renderList();flush()}
 function F(path,lbl,type='text',opt){const v=get(path),c=CEK[path],a=` data-f="${path}"${c?` class="${c.lvl==='e'?'bad':'warnf'}"`:''}`,m=c?`<small class="fmsg">${esc(c.msg)}</small>`:'';
   return FX(path,lbl,type,opt,v,a).replace(/<\/div>$/,m+'</div>')}
@@ -2175,7 +2178,17 @@ function renderKalender(){const aktif=DB.filter(r=>!r._dihapus&&r.tglSumpah),ym=
   <h5 style="margin:10px 0 6px;color:var(--mut);font-size:11.5px;letter-spacing:.8px">PENYUMPAHAN (${L.length})</h5>${L.length?L.map(r=>`<div class="ev" onclick="pick('${r.id}')"><b>${esc(r.nama)}</b><br><small>${esc(r.jenis)} · ${esc(r.waktu||'')} · ${esc(derive(r).objek||'-')}</small></div>`).join(''):'<p class="hint">Belum ada penyumpahan.</p>'}
   <h5 style="margin:14px 0 6px;color:var(--mut);font-size:11.5px;letter-spacing:.8px">KEGIATAN WILAYAH II (${K.length})</h5>${K.length?K.map(k=>`<div class="ev" onclick="dlgKegiatan('${k.id}')" style="border-left:4px solid ${warnaKeg(k.jenis,k.warna)}"><b>${esc(k.judul)}</b>${k.notif?' <span title="Pengingat email H-1 aktif">🔔</span>':''}${(k.lampiran||[]).length?` <span title="${(k.lampiran||[]).length} dokumen">📎${(k.lampiran||[]).length}</span>`:''}<br><small><span class="kgdot" style="background:${warnaKeg(k.jenis,k.warna)}"></span> ${esc(k.jenis)}${k.jam?' · '+esc(k.jam):''}${k.tempat?' · '+esc(k.tempat):''}${k.sampai&&k.sampai!==k.tgl?' · s.d. '+tgl(k.sampai):''}</small>${k.ket?`<br><small>${esc(k.ket)}</small>`:''}</div>`).join(''):'<p class="hint">Tidak ada kegiatan lain.</p>'}
   <button style="width:100%;margin-top:4px" onclick="dlgKegiatan(null,'${KAL.sel}')">＋ Tambah kegiatan di tanggal ini</button>
-  ${belum?`<h5 style="margin:18px 0 6px;color:var(--mut);font-size:11.5px;letter-spacing:.8px">BELUM DIJADWALKAN (${belum})</h5>${DB.filter(r=>!r._dihapus&&!r.tglSumpah).slice(0,30).map(r=>`<div class="ev" onclick="jadwalkan('${r.id}')"><b>${esc(r.nama)}</b><br><small>Klik untuk jadwalkan di ${tgl(KAL.sel)}</small></div>`).join('')}`:''}</div></div></div>`}
+  ${belum?`<h5 style="margin:18px 0 6px;color:var(--mut);font-size:11.5px;letter-spacing:.8px">BELUM DIJADWALKAN (${belum})</h5>
+  <div class="bj-alat"><input type="search" id="bjCari" value="${esc(BJ.cari)}" placeholder="🔍 Cari…" title="Cari nama, nomor penetapan, kelurahan" oninput="BJ.cari=this.value;BJ.batas=30;isiBelumJadwal()" aria-label="Cari berkas belum dijadwalkan">
+  <select onchange="BJ.urut=this.value;isiBelumJadwal()" aria-label="Urutkan"><option value="lama" ${BJ.urut==='lama'?'selected':''}>Penetapan terlama dulu</option><option value="baru" ${BJ.urut==='baru'?'selected':''}>Penetapan terbaru dulu</option><option value="nama" ${BJ.urut==='nama'?'selected':''}>Nama A–Z</option></select></div>
+  <div id="bjList"></div>`:''}</div></div></div>`;if(belum)isiBelumJadwal()}
+var BJ={cari:'',urut:'lama',batas:30};
+function isiBelumJadwal(){const el=$('#bjList');if(!el)return;const q=BJ.cari.toLowerCase().replace(/\s+/g,' ').trim();
+  const L=DB.filter(r=>!r._dihapus&&!r.tglSumpah).filter(r=>!q||[r.nama,derive(r).objek,r.nomorPenetapan,r.kelurahan].join(' ').toLowerCase().includes(q));
+  const k=BJ.urut==='nama'?(a,b)=>(a.nama||'').localeCompare(b.nama||'','id'):(a,b)=>{const x=a.tglPenetapan||'',y=b.tglPenetapan||'';if(!x!==!y)return x?-1:1;return BJ.urut==='baru'?y.localeCompare(x):x.localeCompare(y)};
+  L.sort(k);
+  el.innerHTML=(L.length?L.slice(0,BJ.batas).map(r=>`<div class="ev" onclick="jadwalkan('${r.id}')"><b>${esc(r.nama||'(tanpa nama)')}</b><br><small>${esc(r.nomorPenetapan||'Nomor penetapan belum ada')}${r.tglPenetapan?' · '+tglPendek(r.tglPenetapan):''} · klik untuk jadwalkan di ${tgl(KAL.sel)}</small></div>`).join(''):'<p class="hint">Tidak ada yang cocok.</p>')
+    +(L.length>BJ.batas?`<button style="width:100%" onclick="BJ.batas+=30;isiBelumJadwal()">Tampilkan ${Math.min(30,L.length-BJ.batas)} lagi (${L.length-BJ.batas} tersisa)</button>`:'')}
 const KEG_EMAIL='wilayah2bhpmedan@gmail.com';let KEG_LAMP=[];
 function dlgKegiatan(id,tglDef){const k=(SET.kegiatan||[]).find(x=>x.id===id)||{tgl:tglDef||KAL.sel||today(),jenis:'Kepailitan',notif:true};KEG_LAMP=(k.lampiran||[]).slice();
   const J=jenisKegSemua(),lain=k.jenis&&!J.includes(k.jenis);
@@ -2955,23 +2968,30 @@ document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('[da
 /* ===== Daftar Berkas: tabel dengan filter, tab & urutan (gaya SPS) ===== */
 const TB={tab:'semua',dari:'',sampai:'',jenis:'',kota:'',cari:'',sort:'dibuat',dir:-1,batas:50};
 const tglPendek=s=>{const d=pd(s);return d?`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(2)}`:'—'};
-function tbStatus(r){const t=(cekKelayakan(r).tolak||[]).length,e=cekCetak(r).filter(x=>x.lvl==='e').length;
-  return t?{k:'no',t:'Ditolak'}:e?{k:'wr',t:e+' perlu dilengkapi'}:{k:'ok',t:'Lengkap'}}
+/* sudah sumpah = tanggal sumpah sudah lewat, atau Dokumen Penyumpahan sudah dibuat */
+function sudahSumpah(r){return!!((r.dokumen||{}).penyumpahan||(r.tglSumpah&&r.tglSumpah<today()))}
+function tbStatus(r){const t=(cekKelayakan(r).tolak||[]).length;if(t)return{k:'no',t:'Ditolak'};
+  if(sudahSumpah(r))return{k:'sd',t:'Sudah sumpah'};const e=cekCetak(r).filter(x=>x.lvl==='e').length;
+  return e?{k:'wr',t:e+' perlu dilengkapi'}:{k:'ok',t:'Lengkap'}}
 function tabelBerkasHtml(){const opt=(arr,v,semua)=>`<option value="">${semua}</option>`+arr.map(([x,n])=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}${n?` (${n})`:''}</option>`).join('');
   /* pilihan kabupaten/kota (dengan jumlah berkas), yang belum diisi paling bawah */
   const hit={};DB.filter(r=>!!r._dihapus===LIHAT_HAPUS).forEach(r=>{const k=lokasiBerkas(r).kota;hit[k]=(hit[k]||0)+1});
   const kotas=Object.entries(hit).sort((a,b)=>(/belum/i.test(a[0]))-(/belum/i.test(b[0]))||a[0].localeCompare(b[0],'id'));
   if(TB.kota&&!hit[TB.kota])TB.kota='';
-  return `<div class="tb-card tb-head"><div><h3>${LIHAT_HAPUS?'Berkas Dihapus':'Daftar Berkas'}</h3><p>${LIHAT_HAPUS?'Berkas yang dihapus — bisa dipulihkan':'Kelola dan pantau berkas penyumpahan perwalian & pengampuan'}</p></div>
-  ${LIHAT_HAPUS?`<a href="#" onclick="event.preventDefault();goBerkas()" class="mut" style="font-size:13px">← Kembali ke Daftar Berkas</a>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button style="padding:10px 14px;border-radius:10px;font-weight:600" onclick="panduan()">❓ Panduan</button><button class="pri" style="padding:10px 18px;border-radius:10px;font-weight:600" onclick="wizard(1)">＋ Berkas Baru</button></div>`}</div>
-  <div class="tb-card"><div class="tb-filter"><h4>Filter &amp; Pencarian</h4>
+  const nAktif=[TB.dari,TB.sampai,TB.jenis,TB.kota].filter(Boolean).length,buka=TB_FILTER_BUKA||nAktif>0;
+  return `<div class="tb-card"><div class="tb-head"><p>${LIHAT_HAPUS?'Berkas yang dihapus — bisa dipulihkan':'Kelola dan pantau berkas penyumpahan perwalian &amp; pengampuan'}</p>
+  ${LIHAT_HAPUS?`<a href="#" onclick="event.preventDefault();goBerkas()" class="mut" style="font-size:13px">← Kembali ke Daftar Berkas</a>`:`<div class="tb-aksi"><button class="tb-fbtn ${nAktif?'aktif':''}" onclick="tbFilterLipat()" aria-expanded="${buka}">⚙ Filter${nAktif?` <i>${nAktif}</i>`:''} <span>${buka?'▴':'▾'}</span></button><button onclick="panduan()">❓ Panduan</button><button class="pri" onclick="wizard(1)">＋ Berkas Baru</button></div>`}</div>
+  <div class="tb-filter" ${buka?'':'hidden'}>
   <div class="tb-fgrid"><div><label>Tanggal Sumpah Mulai</label><input type="date" id="tbDari" value="${TB.dari}" onchange="tbTerapkan()"></div><div><label>Tanggal Sumpah Akhir</label><input type="date" id="tbSampai" value="${TB.sampai}" onchange="tbTerapkan()"></div>
   <div><label>Jenis</label><select id="tbJenis" onchange="tbTerapkan()">${opt([['Pengampuan'],['Perwalian']],TB.jenis,'Semua Jenis')}</select></div><div><label>Kabupaten/Kota</label><select id="tbKota" onchange="tbTerapkan()">${opt(kotas,TB.kota,'Semua Kabupaten/Kota')}</select></div></div>
-  <div class="tb-srow"><div><label>Pencarian</label><input id="tbCari" value="${esc(TB.cari)}" placeholder="🔍 Cari nama pemohon, anak/terampu, nomor penetapan, kelurahan…" onkeydown="if(event.key==='Enter')tbTerapkan()"></div>
-  <button class="pri" onclick="tbTerapkan()">⏷ Terapkan Filter</button><button onclick="tbReset()">↻ Reset Filter</button></div></div>
+  <div class="tb-srow"><span class="hint">Filter langsung diterapkan saat diubah. Kotak cari ada di bagian atas halaman.</span><button onclick="tbReset()">↻ Reset Filter</button></div></div>
   <div class="tb-tabs" id="tbTabs"></div><div class="tb-meta" id="tbMeta"></div>
   <div class="tb-scroll"><table class="tb"><thead><tr>${[['penetapan','No. Penetapan'],['nama','Nama Pemohon'],['jenis','Jenis'],['lokasi','Lokasi'],['sumpah','Tgl Sumpah'],['status','Status']].map(([k,l])=>`<th class="${k==='lokasi'?'c-lok':''}" onclick="tbUrut('${k}')">${l}<small>${TB.sort===k?(TB.dir>0?'▲':'▼'):'⇅'}</small></th>`).join('')}</tr></thead><tbody id="tbBody"></tbody></table></div><div id="tbMore"></div></div>`}
-function tbTerapkan(){TB.dari=$('#tbDari').value;TB.sampai=$('#tbSampai').value;TB.jenis=$('#tbJenis').value;TB.kota=$('#tbKota').value;TB.cari=$('#tbCari').value.trim();TB.batas=50;isiTabel()}
+function tbTerapkan(){TB.dari=$('#tbDari').value;TB.sampai=$('#tbSampai').value;TB.jenis=$('#tbJenis').value;TB.kota=$('#tbKota').value;TB.batas=50;isiTabel();tbFilterTanda()}
+var TB_FILTER_BUKA=(()=>{try{return localStorage.getItem('bhp_filter_buka')==='1'}catch(e){return false}})();
+function tbFilterLipat(){const f=$('.tb-filter');if(!f)return;TB_FILTER_BUKA=f.hidden;f.hidden=!f.hidden;try{localStorage.setItem('bhp_filter_buka',TB_FILTER_BUKA?'1':'0')}catch(e){}tbFilterTanda()}
+function tbFilterTanda(){const b=$('.tb-fbtn'),f=$('.tb-filter');if(!b||!f)return;const n=[TB.dari,TB.sampai,TB.jenis,TB.kota].filter(Boolean).length;
+  b.classList.toggle('aktif',n>0);b.setAttribute('aria-expanded',String(!f.hidden));b.innerHTML=`⚙ Filter${n?` <i>${n}</i>`:''} <span>${f.hidden?'▾':'▴'}</span>`}
 function tbReset(){Object.assign(TB,{dari:'',sampai:'',jenis:'',kota:'',cari:'',batas:50});const q=$('#q');if(q)q.value='';renderMain()}
 function tbUrut(k){TB.dir=TB.sort===k?-TB.dir:(k==='dibuat'||k==='sumpah'?-1:1);TB.sort=k;renderMain()}
 function tbTab(t){TB.tab=t;TB.batas=50;isiTabel()}
@@ -2979,7 +2999,7 @@ function isiTabel(){const body=$('#tbBody');if(!body)return;const hari=today(),q
   const dasar=DB.filter(r=>!!r._dihapus===LIHAT_HAPUS).filter(r=>(!TB.jenis||r.jenis===TB.jenis)&&(!TB.kota||lokasiBerkas(r).kota===TB.kota)&&(!TB.dari||(r.tglSumpah||'')>=TB.dari)&&(!TB.sampai||(r.tglSumpah&&r.tglSumpah<=TB.sampai))
     &&(!q.length||(t=>q.every(w=>t.includes(w)))([r.nama,derive(r).objek,r.nomorPenetapan,r.pengadilan,r.kelurahan,r.alamat].join(' ').toLowerCase())));
   const st=new Map(dasar.map(r=>[r,tbStatus(r)]));
-  const TABS=[['hari','📅','Sumpah Hari Ini',r=>r.tglSumpah===hari],['semua','☰','Semua Berkas',()=>true],['kurang','⚠','Perlu Dilengkapi',r=>st.get(r).k==='wr'],['tolak','⊘','Ditolak',r=>st.get(r).k==='no']];
+  const TABS=[['hari','📅','Sumpah Hari Ini',r=>r.tglSumpah===hari],['semua','☰','Semua Berkas',()=>true],['kurang','⚠','Perlu Dilengkapi',r=>st.get(r).k==='wr'],['sudah','✓','Sudah Sumpah',r=>st.get(r).k==='sd'],['tolak','⊘','Ditolak',r=>st.get(r).k==='no']];
   $('#tbTabs').innerHTML=TABS.map(([k,ic,l,f])=>`<button class="${TB.tab===k?'on':''}" onclick="tbTab('${k}')"><b class="tb-ic">${ic}</b><span>${l}</span> <i>${dasar.filter(f).length}</i></button>`).join('');
   const f=(TABS.find(t=>t[0]===TB.tab)||TABS[1])[3],L=dasar.filter(f);
   const kunci={penetapan:r=>r.nomorPenetapan||'',nama:r=>r.nama||'',jenis:r=>r.jenis||'',lokasi:r=>provinsiBerkas(r)+lokasiBerkas(r).kota,sumpah:r=>r.tglSumpah||'',status:r=>st.get(r).k,dibuat:r=>tglDibuat(r)||''}[TB.sort]||(r=>tglDibuat(r)||'');
@@ -2993,11 +3013,11 @@ function isiTabel(){const body=$('#tbBody');if(!body)return;const hari=today(),q
     <td data-l="Jenis"><span class="pill ${r.jenis==='Perwalian'?'':'pg'}"><span class="v-l">${esc(r.jenis||'-')}</span><span class="v-s">${r.jenis==='Perwalian'?'Wali':r.jenis?'Ampu':'-'}</span></span></td>
     <td class="c-lok" data-l="Lokasi"><span>${esc(lk.kota)}<span class="sub">${esc(provinsiBerkas(r))}</span></span></td>
     <td data-l="Tgl Sumpah" class="${r.tglSumpah?'':'mut'}"><span class="v-l">${r.tglSumpah?tgl(r.tglSumpah):'Belum dijadwalkan'}</span><span class="v-s">${r.tglSumpah?tglPendek(r.tglSumpah):'—'}</span></td>
-    <td data-l="Status"><span class="pill ${s.k}"><span class="v-l">${s.t}</span><span class="v-s">${s.k==='wr'?s.t.replace(' perlu dilengkapi',' kurang'):s.t}</span></span></td></tr>`}).join('')||`<tr><td colspan="6" class="tb-empty">${DB.length?'Tidak ada berkas yang cocok dengan filter.':'Belum ada berkas. Klik “＋ Berkas Baru” untuk memulai.'}</td></tr>`;
+    <td data-l="Status"><span class="pill ${s.k}"><span class="v-l">${s.t}</span><span class="v-s">${s.k==='wr'?s.t.replace(' perlu dilengkapi',' kurang'):s.k==='sd'?'Sudah':s.t}</span></span></td></tr>`}).join('')||`<tr><td colspan="6" class="tb-empty">${DB.length?'Tidak ada berkas yang cocok dengan filter.':'Belum ada berkas. Klik “＋ Berkas Baru” untuk memulai.'}</td></tr>`;
   $('#tbMore').innerHTML=L.length>TB.batas?`<button class="tb-more" onclick="TB.batas+=50;isiTabel()">Tampilkan ${Math.min(50,L.length-TB.batas)} berkas berikutnya (${L.length-TB.batas} lagi)</button>`:''}
 
 /* ===== Panel kiri: judul bagian bisa diklik untuk menampilkan / menyembunyikan menunya (diingat per perangkat) ===== */
-(function(){const KEY='bhp_lipat',baca=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};let st=baca();
+(function(){const KEY='bhp_lipat_v2',baca=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};let st=baca();
   const secs=[...document.querySelectorAll('.side .sec')];
   const anggota=sec=>{const L=[];let n=sec.nextElementSibling;while(n&&!n.classList.contains('sec')&&!n.classList.contains('foot')){if(n.classList.contains('nav')&&!n.classList.contains('more-m'))L.push(n);n=n.nextElementSibling}return L};
   const atur=(sec,tutup)=>{sec.classList.toggle('tutup',tutup);sec.setAttribute('aria-expanded',String(!tutup));anggota(sec).forEach(n=>n.classList.toggle('sec-hide',tutup))};
