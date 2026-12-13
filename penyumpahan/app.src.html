@@ -271,11 +271,19 @@ table.tb .kode b{display:block;font-size:13px}table.tb .kode small,table.tb .sub
 .bj-alat{display:flex;gap:6px;margin:0 0 8px}.bj-alat input{flex:1;min-width:0;font-size:13px;padding:8px 10px;border-radius:10px}.bj-alat select{width:auto;font-size:12px;padding:8px;border-radius:10px}
 .tb-empty{text-align:center;color:var(--mut);padding:28px 10px}.tb-more{display:block;margin:12px auto 0;padding:8px 18px;border-radius:10px}
 @media(max-width:900px){.tb-card{padding:14px}.tb-head p{display:none}.tb-aksi{width:100%}.tb-aksi button{flex:1;padding:10px 8px}.tb-fgrid{grid-template-columns:1fr 1fr}.tb-tabs button{font-size:11px;padding:9px 4px;flex-direction:column;gap:3px}
-  /* HP: tetap tabel mendatar seperti SPS — huruf & jarak dirapatkan, kolom Lokasi disembunyikan, geser ke samping bila perlu */
-  .tb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -6px}table.tb{font-size:10.5px}
-  table.tb th{font-size:8.5px;padding:7px 4px;letter-spacing:0;white-space:normal}table.tb th small{display:none}table.tb td{padding:8px 4px;overflow-wrap:break-word}
-  table.tb .kode b{font-size:10.5px}table.tb .kode small{display:none}table.tb .sub{font-size:9.5px}
-  table.tb .c-lok{display:none}.pill{font-size:9px;padding:2px 6px;white-space:nowrap}.v-l{display:none}.v-s{display:inline}}
+  /* HP: tiap berkas tampil sebagai kartu (nama + status di atas, nomor penetapan, lalu jenis · lokasi · tanggal sumpah); judul kolom jadi tombol urut */
+  .tb-scroll{overflow:visible;margin:0}table.tb,table.tb tbody{display:block}
+  table.tb thead{display:block}table.tb thead tr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  table.tb th{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:10.5px;letter-spacing:0;text-transform:none}table.tb th small{opacity:.55}
+  table.tb tbody tr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"nm nm st" "kd kd kd" "jn lk sp";gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 2px #1b234508}
+  table.tb tbody tr:active{background:#f7f8fc}table.tb tbody tr:hover td{background:transparent}
+  table.tb td{display:block;padding:0;border:0;min-width:0;font-size:12px}
+  table.tb td.nm{grid-area:nm}table.tb td.nm b{font-size:14px;line-height:1.3}table.tb .sub{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  table.tb td.kode{grid-area:kd;color:var(--mut)}table.tb .kode b{display:inline;font-size:12px;font-weight:600;color:var(--ink)}table.tb .kode small{display:inline;margin:0 0 0 6px;font-size:11px}
+  table.tb td[data-l="Jenis"]{grid-area:jn}table.tb td.c-lok{grid-area:lk;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}table.tb td.c-lok .sub{display:none}
+  table.tb td[data-l="Tgl Sumpah"]{grid-area:sp;text-align:right;font-size:11.5px;white-space:nowrap}table.tb td[data-l="Status"]{grid-area:st;text-align:right}
+  table.tb td.tb-empty{display:block;grid-column:1/-1}table.tb tbody tr:has(.tb-empty){display:block}
+  .pill{font-size:10.5px;padding:2px 8px;white-space:nowrap}}
 </style>
 </head>
 <body>
